@@ -58,7 +58,9 @@
 
 ## Delegation
 
-Delegate independent, non-trivial subtasks; keep simple ones in the main agent. Pick the cheapest model that fits and set model and effort explicitly:
+Delegate independent, non-trivial subtasks; keep simple ones in the main agent.
+
+For named custom agents (`builder`, `debugger`, `project-manager`, `qa-assistant`, `security-reviewer`, `verifier`), omit `model` and `effort` so each agent's own config applies; override only when the user asks. For generic or built-in subagents, pick the cheapest model that fits and set `model` and `effort` explicitly:
 
 | Work                                                                      | Codex      | Claude                                          | Gemini                                                 |
 | ------------------------------------------------------------------------- | ---------- | ----------------------------------------------- | ------------------------------------------------------ |
