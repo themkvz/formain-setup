@@ -1,56 +1,108 @@
 ---
 name: x-init
-description: "Create a minimal AGENTS.md and CLAUDE.md symlink with undiscoverable global rules, house constraints, and compact on-demand doc links. Replaces built-in /init."
+description: "Generate or refresh a project docs/ handoff set for agents and humans (overview, architecture, features, development, UI conventions, lessons), then link it from a minimal AGENTS.md (with CLAUDE.md symlink) and the root README. Replaces built-in /init."
 argument-hint: "[path or rules, optional]"
 disable-model-invocation: true
-effort: medium
+effort: high
 ---
 
 # Init
 
-Create a minimal root `AGENTS.md` with a `CLAUDE.md -> AGENTS.md` symlink so Claude Code, Codex, and Antigravity share one file. Never generate `/init`-style repo summaries.
+Set up a repo so a new agent (or maintainer) can start fast:
+
+- `docs/` holds the project knowledge, read on demand.
+- Root `AGENTS.md` stays minimal and points to `docs/README.md`. `CLAUDE.md -> AGENTS.md` lets Claude Code, Codex, and Antigravity share it.
+- Root `README.md` links the same index for humans.
+
+Never generate `/init`-style summaries into `AGENTS.md`.
 
 ## Principles
 
-- Context files load on every turn of every session. Extra lines raise token cost by 20% or more without general task gains and spend the model's instruction budget of roughly 300 to 400 rules before work begins.
-- Package and version lists, `tsconfig` aliases, standard scripts, and `src/` folder trees readable in configs or directory listings are duplicate noise.
-- `src/` paths and folder trees go stale and belong in search. Agents do not scan `docs/` automatically, so verified Markdown links (`[file.md](docs/path/file.md) — when to read`, using the basename as link text so the path is not tokenized twice) act as lazy on-demand pointers (0 tokens of doc body until needed). Never use `@path` imports for docs because Claude Code and Gemini inline them on every turn while Codex ignores them.
-- Keep task-specific steering in skills loaded on demand, not in root context. Never duplicate a rule or doc link in both a skill and `AGENTS.md`.
-- Keep a line only when it states an undiscoverable global rule, mandatory verification gate, 1-line cross-cutting house constraint, 1-sentence domain summary (when non-obvious from repo name), or verified active doc pointer. Zero lines or a six-word file is better than filler.
+- `AGENTS.md` loads on every turn. Keep only undiscoverable global rules, mandatory verification gates, 1-line cross-cutting house constraints, and the docs pointer. Everything else goes to `docs/`.
+- Agents do not scan `docs/` on their own. Markdown links (`[file.md](docs/file.md) — when to read`) are lazy pointers: 0 tokens until opened. Never use `@path` imports for docs; Claude Code and Gemini inline them on every turn.
+- Docs state what the code cannot show quickly: product rules, data and auth flow, boundaries, invariants, why a choice was made, and traps. Skip package and version inventories, `tsconfig` aliases, full folder trees, and generic coding advice.
+- Every claim must be verified against code, config, or the user. Mark unknowns as `TODO(verify): <question>` instead of guessing.
+- Docs describe the current state. History belongs in git, not in the docs.
+- Write short declarative sentences. Name modules, files, and commands exactly. A doc with only the sections that have real content beats a complete template.
+
+## Doc set
+
+Target folder is `docs/` in the target root. Create only the files that have real content.
+
+| File | Content | Create when |
+| --- | --- | --- |
+| `README.md` | Index: one line per doc in reading order with when to read it, a 1-paragraph current status, and the first commands (install, dev, verify). Lists other existing docs under `## Other docs`. | Always |
+| `PROJECT_OVERVIEW.md` | Product purpose and users, domain terms, roles, main routes or entry points, runtime shape (small text diagram), top-level layout (one line per top folder), and product rules to preserve. | Always |
+| `ARCHITECTURE.md` | Composition of backend and frontend, request, data, and auth flow, persistence, external services, boundaries (who may import or call what), generated code, and key shared modules. | Repo has more than a trivial script |
+| `FEATURES.md` | Behavior per product area: what the user can do, states, permissions, edge cases, and known gaps. Split into `docs/features/<area>.md` with an index section when it passes ~400 lines. | App with user-facing features |
+| `DEVELOPMENT.md` | Requirements, setup, env vars (names only, never values), dev, build, and test commands, the verification gate, test layout, DB and migration workflow, and release or deploy steps. | Always |
+| `UI_CONVENTIONS.md` | Design system and tokens, layout and component rules, forms, motion, accessibility, and copy or locale rules. | Repo has a UI |
+| `lessons.md` | Dated project-specific traps and corrections, grouped by topic: `- <rule> (<why or incident>, YYYY-MM-DD)`. Seed it with traps found during init. | Always |
 
 ## Process
 
-1. **Check existing context files.** Check the target root (argument path or repo root) for `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, and `.claude/CLAUDE.md`. If any non-empty file exists, stop and tell the user to run `/x-init-cleanup` instead of overwriting it.
-2. **Check for hidden traps, house constraints, and active docs.** Inspect top-level manifests, task runners, hooks, local skill folders (`package.json`, `Makefile`, `justfile`, `pyproject.toml`, `Cargo.toml`, `.husky/`, `lefthook.yml`, `.agents/skills/`, `.claude/skills/`), and `docs/` to find facts an agent would miss or get wrong:
-   - Required CLI wrappers, container commands, monorepo filters, and the exact verification script gate required before finishing or pushing when manifests define multiple check or test scripts.
-   - Non-standard build, test, or DB landmines, plus cross-cutting house conventions and wrappers an agent could violate when editing one file (for example, required server-action or auth wrappers, styling or API-client boundaries, secret storage rules, custom locale route overrides). Write these as 1-line constraints, never package inventories.
-   - Active operational or architectural guides in `docs/` formatted under `## Docs` as `- [file.md](docs/path/file.md) — <when to read>`. Skip historical migration or upgrade plans, audits, changelogs, version-list docs, and docs already routed by a skill.
-   - Manual-only skills (`disable-model-invocation: true`) used by this repo that need a 1 to 3 line routing hint.
-   Never include generic LLM coding advice, package or version inventories, `tsconfig` aliases, `src/` folder trees, architecture overviews, or commit/PR templates.
-3. **Ask once for human-only facts.** Unless the user already passed rules in the command arguments, ask one short question for constraints invisible in the repo: environment quirks such as OS, WSL, Docker, or VPN, off-limits commands or services, and non-obvious team conventions. Tell the user they can reply `none`.
-4. **Filter candidates.** Test every candidate against two gates:
-   - Undiscoverable, meaning not readable in configs, imports, or file search (or an active `docs/` guide an agent does not scan automatically).
-   - Global, meaning needed across sessions: mandatory check gates, cross-cutting 1-line house constraints, a 1-sentence domain summary when non-obvious from the repo name, verified `[file.md](docs/...)` pointers not covered by a skill, and manual-only skill hints.
-   Route single-domain rules and their `docs/` pointers together into a topic skill draft (in the repo's existing skill folder, or `.agents/skills/<name>/SKILL.md` with a symlink `.claude/skills/<name> -> ../../.agents/skills/<name>`) instead of `AGENTS.md`. If nothing passes both gates, say that the repo needs no context file yet and stop unless the user still wants one.
-5. **Preview and wait for approval.** Show the exact `AGENTS.md` draft, the planned `CLAUDE.md -> AGENTS.md` symlink (skip the symlink only if the user requested one specific filename or the OS blocks symlinks), any optional skill drafts, and the line, word, and rough token count (`words * 1.3`, rounded). Write nothing until the user says `OK`.
-6. **Save.** After the user replies `OK`, write `AGENTS.md`. If an empty `CLAUDE.md` or broken `CLAUDE.md` symlink exists, remove it before running `ln -s AGENTS.md CLAUDE.md`. Write any approved skills. Never commit.
+1. **Resolve the target.** Use the argument path or the repo root. In a monorepo, run per app only when the user names it. Otherwise document the whole repo and note per-app sections.
+2. **Inventory existing context.** Read `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, `.claude/CLAUDE.md`, root `README.md`, and every file in `docs/`. Classify each existing doc:
+   - **Refresh:** an x-init doc from the set above. Update it against the code. Do not recreate it.
+   - **Keep and link:** an active guide or a product, business, or spec doc (any language). List it in `docs/README.md` under `## Other docs`. Never overwrite or rename it.
+   - **Skip:** historical plans, audits, changelogs, and dated reports. Do not link them, and do not delete them.
+3. **Study the repo.** Read manifests and task runners (`package.json`, `Makefile`, `justfile`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `docker-compose*`, CI workflows, hooks such as `.husky/` or `lefthook.yml`), env examples, entry points, routing, data and API layers, auth, migrations, tests, and local skills (`.agents/skills/`, `.claude/skills/`). Trace one real request or user flow end to end. Collect traps for `lessons.md`: generated files not to edit, commands that wipe data, ports, required wrappers, and backend-specific SQL.
+4. **Ask once for human-only facts.** Unless the arguments already give them, ask one short question for facts the repo does not show: product purpose and users if unclear, environment quirks (OS, WSL, Docker, VPN), off-limits commands or services, team conventions, and known traps. Tell the user they can reply `none`.
+5. **Plan `AGENTS.md`.**
+   - **No context file:** draft a minimal `AGENTS.md` with the shape below.
+   - **Existing `AGENTS.md`:** add only the `## Docs` block if it is missing. When a section duplicates a new doc (architecture, folder trees, feature descriptions), propose moving it into that doc and leaving the pointer. Full trimming stays with `/x-init-cleanup`.
+   - **Separate `CLAUDE.md`:** if `CLAUDE.md` is empty, a broken symlink, or only `@AGENTS.md`, plan `CLAUDE.md -> AGENTS.md`. If it has unique content, tell the user to run `/x-init-cleanup` and do not touch it.
+6. **Plan the root `README.md` change.** Add or update a short `## Docs` section that links `docs/README.md`. If no `README.md` exists, propose a minimal one (name, 1-sentence purpose, quick start, docs link). Never rewrite other README sections.
+7. **Preview and wait for approval.** Show the preview format below. Write nothing until the user says `OK`.
+8. **Write.** Write the docs, then `AGENTS.md`, the symlink (`ln -s AGENTS.md CLAUDE.md`), and the README change. Check that every relative link and every path named in the docs exists. Report files written, line counts, and open `TODO(verify)` items. Never commit.
+
+## AGENTS.md shape
+
+```markdown
+# <Project> agent instructions
+
+<1-sentence domain summary, only if the repo name does not make it obvious>
+
+Read [README.md](docs/README.md) first: it lists the project docs in reading order.
+
+## Rules
+
+- <mandatory verification gate, e.g. "Before finishing: `bun run typecheck && bun run lint && bun run test`">
+- <1-line cross-cutting house constraint>
+- Read [lessons.md](docs/lessons.md) before you change <risky areas>. After a user correction or a non-obvious trap, add a dated lesson there.
+```
+
+Keep it under ~30 lines. Do not repeat doc content or a doc link that a skill already routes.
 
 ## Preview format
 
 ````markdown
-**Target:** `AGENTS.md` + symlink `CLAUDE.md -> AGENTS.md` (<lines> lines, <words> words, ~<tokens> tokens)
+**Target:** `<root>`
+
+## Docs plan
+
+| File | Action | Sections | ~Lines | Main sources |
+| --- | --- | --- | --- | --- |
+| `docs/README.md` | create / refresh | <headings> | <n> | <files read> |
+| `docs/BRIEF.md` | keep, link | — | — | existing |
+
+## AGENTS.md
 
 ```markdown
-<AGENTS.md draft>
+<full new AGENTS.md, or the diff for an existing one>
 ```
 
-**Optional skill draft (`<path>`):**
+Symlink: `CLAUDE.md -> AGENTS.md` (<create / exists / skipped: reason>)
 
-```markdown
-<SKILL.md draft>
+## README.md
+
+```diff
+<Docs section diff>
 ```
 
-**Save this? Reply OK to write files.**
+## Open questions
+
+- <TODO(verify) items that the user can answer now>
+
+**Write these files? Reply OK.**
 ````
-
-Omit the optional skill draft block when no domain-specific rules need a skill.

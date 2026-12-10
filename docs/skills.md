@@ -213,7 +213,7 @@ User-invoked only. Generates a design system documentation board (sections DS-00
 
 ## `x-init`
 
-User-invoked only. Creates a minimal root `AGENTS.md` and a `CLAUDE.md -> AGENTS.md` symlink so Claude Code, Codex, and Antigravity share one file. Keeps only undiscoverable global rules, required verification gates, 1-line cross-cutting house constraints, and compact `[file.md](docs/...)` on-demand doc pointers, while skipping version or stack inventories, `src/` trees, and historical docs. Stops for `/x-init-cleanup` if a non-empty context file already exists, routes domain-specific rules and docs into topic skills, and waits for `OK` before writing files.
+User-invoked only. Generates or refreshes a `docs/` handoff set for agents and humans (inspired by [orbit's `.ai/`](https://github.com/coollabsio/orbit/tree/main/.ai)): `README.md` index, `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `FEATURES.md`, `DEVELOPMENT.md`, `UI_CONVENTIONS.md` (UI repos), and `lessons.md`. Keeps and links existing docs instead of overwriting them. Writes a minimal root `AGENTS.md` (with a `CLAUDE.md -> AGENTS.md` symlink) that points to `docs/README.md` and asks agents to log dated lessons, and adds a `## Docs` link to the root `README.md`. Verifies every claim against the code and waits for `OK` before writing files.
 
 ```text
 /x-init
