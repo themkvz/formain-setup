@@ -133,6 +133,16 @@ Applies a behavior-first gate both when writing new tests and when pruning exist
 
 Automatically invoked when writing, updating, or pruning tests.
 
+## `x-dockerfile`
+
+Writes, optimizes, and reviews Dockerfiles and `.dockerignore` files for BuildKit layer caching, minimal invalidation, small runtime images, and production security.
+
+In review mode, it reports impact-ranked findings with `file:line` references and waits for approval before editing. In write or optimize mode, it inspects the project runtime, lockfiles, native addons, build gates, and writable paths, then applies edits and verifies them.
+
+It covers `# syntax=docker/dockerfile:1`, parallel `deps` and `prod-deps` stages, BuildKit cache mounts, staged `COPY`, late `ARG` declarations, clean runtime stages, PID 1 signal handling, `127.0.0.1` native healthchecks, and non-root ownership. Stack templates live in `references/stacks.md` for Bun with Node, Bun, Node.js, Python with `uv`, Go, and static SPAs.
+
+Automatically invoked when creating, editing, or auditing a Dockerfile or `.dockerignore`.
+
 ## `x-playwright-cli`
 
 Provides browser automation for frontend validation:
