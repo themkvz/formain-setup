@@ -62,6 +62,13 @@ Use platform and framework capabilities before adding another abstraction.
 | Logging | Pino |
 | Env validation | `@t3-oss/env-*` |
 
+## Infra & tool evaluation
+
+When choosing services, infrastructure, or third-party tools:
+
+- Prefer simple, local-first or self-hostable, low-dependency options over heavy hosted platforms.
+- Self-hosting and edge defaults: Docker / Coolify for self-hosted services; Cloudflare Workers for lightweight edge services.
+
 ## Shared utilities
 
 - `ts-pattern` for exhaustive matching
