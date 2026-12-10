@@ -59,25 +59,19 @@
 
 ## Delegation
 
-Delegate independent, non-trivial subtasks; keep simple ones in the main agent.
+Proactively delegate non-trivial subtasks to subagents, and run independent ones in parallel, for the quickest, cheapest, verified result. Keep trivial one-file lookups or few-line edits in the main agent.
 
-For named custom agents (`builder`, `debugger`, `project-manager`, `qa-assistant`, `security-reviewer`, `verifier`), omit `model` and `effort` so each agent's own config applies; override only when the user asks. For generic or built-in subagents, pick the cheapest model that fits and set `model` and `effort` explicitly:
+For named custom agents (`builder`, `debugger`, `project-manager`, `qa-assistant`, `security-reviewer`, `verifier`), omit `model` and `effort` so each agent's own config applies; override only when the user asks. For generic or built-in subagents, pick the cheapest available tier for bounded mechanical work and the default/strong tier for planning, research, debugging, review, and verification; override only when the user asks.
 
-| Work                                                                      | Codex      | Claude                                          | Gemini                                                 |
-| ------------------------------------------------------------------------- | ---------- | ----------------------------------------------- | ------------------------------------------------------ |
-| Build from a ready plan or spec, simple daily task, or a medium task      | terra/high | haiku/high                                      | hydrogen/high                                          |
-| Planning, research, hard debugging, complex changes, review, verification | sol/high   | opus/medium (low for clear edits, few unknowns) | neon/medium (low for clear edits, few unknowns)        |
+Invoke the matching agent proactively whenever it fits:
 
-Use other models (`sonnet`, `fable`, `astra`, `argon`, `flash`) or efforts only when the user asks.
-
-Once what to change is decided (approved spec, known-cause fix, mechanical edit) and it spans more than a few lines or one file, hand it to the `builder` agent instead of editing inline: name the files and the exact change, not the whole conversation.
-
-Other agents, when available:
-
+- Decided change spanning more than a few lines or one file (approved spec, known-cause fix, mechanical edit): `builder` (name the exact files and changes).
+- Broad codebase or doc survey: read-only research subagent.
 - Bug, error, or failing test with an unknown cause: `debugger`.
+- Implemented feature or fix needing runtime checks and edge-case tests: `verifier`.
+- UI change or tracker issue needing live browser/acceptance verification: `qa-assistant`.
 - Change to auth, permissions, input handling, secrets, or file access: `security-reviewer`.
-- Tracker issues to bring in line with the code: `project-manager`.
-- Check that an issue's change or a UI change really works: `qa-assistant`.
+- Tracker issues to sync with code or git history: `project-manager`.
 
 Brief subagents with only the context they need; no overlapping file ownership. They return concise results with evidence; the main agent integrates and verifies them.
 

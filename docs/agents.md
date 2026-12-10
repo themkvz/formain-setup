@@ -12,7 +12,7 @@ Reviews changed attack surface for concrete security vulnerabilities and trust-b
 
 ## Builder
 
-Implements a decided change (approved spec, known-cause fix, mechanical multi-file edit) on Haiku at high effort, then stops. Spawned proactively; limited to Read, Edit, Write, Bash, and Skill.
+Implements a decided change (approved spec, known-cause fix, mechanical multi-file edit) on Haiku at high effort, then stops. Spawned proactively; limited to Read, Glob, Grep, Edit, Write, Bash, and Skill.
 
 ## Verifier
 

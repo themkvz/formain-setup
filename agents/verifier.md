@@ -1,7 +1,7 @@
 ---
 name: verifier
 description: Verifies an implemented feature by running it first, then adding edge-case tests. Reports problems; never changes implementation code.
-tools: Read, Edit, Write, Bash, Skill
+tools: Read, Glob, Grep, Edit, Write, Bash, Skill
 model: opus
 effort: medium
 codex-model: gpt-6.2-sol

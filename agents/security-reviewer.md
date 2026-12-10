@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Reviews security-sensitive changes for concrete exploitable vulnerabilities and trust-boundary problems.
-tools: Read, Bash, Skill
+tools: Read, Glob, Grep, Bash, Skill
 model: opus
 effort: medium
 codex-model: gpt-6.2-sol

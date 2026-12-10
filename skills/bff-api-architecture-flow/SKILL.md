@@ -3,8 +3,7 @@ name: x-bff-api-architecture-flow
 description: >
   Auth design and review for a web BFF (React Router v7+ Framework Mode or similar) in front of
   a REST API, optionally with an Expo client: sessions, access/refresh tokens, rotation, logout,
-  token storage, 401/403. Also for users who get "randomly logged out". Manual: suggest it, and
-  run it after the user approves.
+  token storage, 401/403. Also for users who get "randomly logged out".
 disable-model-invocation: true
 ---
 
