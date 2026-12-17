@@ -6,6 +6,8 @@ Useful commands on a URL (local or one the user gave):
 - `npx lighthouse <url> --chrome-flags="--headless" --output=json --output-path=<scratch>/lh.json --only-categories=performance,accessibility,best-practices,seo`
 - `npx @axe-core/cli <url>`: accessibility scan.
 
+If sign-in or a challenge blocks a check, use the `x-playwright-cli` skill's Interactive verification flow for the UI. A Lighthouse or axe result for a login, challenge, or error page does not verify the application. Record the blocked check as Not verified unless the intended page is checked.
+
 ## Performance
 
 - Core Web Vitals at the 75th percentile: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Lighthouse lab data is a proxy; field data (CrUX, RUM) wins when it exists.

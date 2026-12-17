@@ -160,12 +160,14 @@ Provides browser automation for frontend validation:
 * network failures
 * screenshots
 * user flows
-* signed-in checks through a per-project persistent profile
+* interactive checks in a headed browser with a task-specific persistent profile
 * screenshots, video, and traces as evidence for approving UI changes
 
 Auto-named output goes to the temp folder set in `~/.playwright/cli.config.json` by bootstrap, and only evidence files go into the project's `.playwright-cli/proof/`.
 
-Signed-in pages: the agent prefers a login with no human (seeded test user, dev-only login route). Otherwise it opens `~/.cache/playwright-cli/profiles/<project>` in a headed window once, you sign in there with a test account (SSO, 2FA, captcha), and later checks run headless with the same profile. When the session expires, the agent asks you to sign in again. Parallel agents share the login through a saved state file in `~/.cache/playwright-cli/state/`. Your own browser is never touched.
+For sign-in, CAPTCHA, Cloudflare challenges and other manual steps, QA opens a visible Playwright window. Complete the step there and tell the agent when you finish. The agent resumes in the same window. A 403 without a challenge requires authorized access.
+
+Paused checks keep the window open. On completion or cancellation, QA closes its browser and deletes the new task profile unless you requested reuse. Existing profiles are preserved. To resume a retained profile, run `playwright-cli -s=<name> open --headed --persistent "<url>"` from the original working directory.
 
 Attaching to a running browser (`attach --cdp=chrome`, extension) is a last resort, only when you ask for it or a profile cannot work.
 

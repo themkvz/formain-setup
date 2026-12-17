@@ -26,7 +26,9 @@ Routes issues, checks blockers, and keeps tracker issues in sync with the code: 
 
 Verifies an issue's change, or a changed UI behavior from a brief, in the browser, by tests, and by code. Reports Done / Missing / Differs / Not covered, posts the evidence comment, ticks verified criteria, and sets the confirmed status.
 
-Both read `~/.agents/skills/x-issue-comment/SKILL.md` (and `~/.agents/skills/x-create-issue/SKILL.md` for the project manager) by path, because those skills set `disable-model-invocation`. Those skills read `~/.agents/skills/x-unslop/SKILL.md` by path in the same way.
+QA and Verifier follow the [interactive browser workflow](skills.md#x-playwright-cli) for sign-in and manual challenges. QA waits for the handoff to finish before updating the tracker.
+
+Project Manager and QA Assistant read `~/.agents/skills/x-issue-comment/SKILL.md` (and `~/.agents/skills/x-create-issue/SKILL.md` for the project manager) by path, because those skills set `disable-model-invocation`. Those skills read `~/.agents/skills/x-unslop/SKILL.md` by path in the same way.
 
 Claude Code reads the [Markdown agent definitions](https://code.claude.com/docs/en/sub-agents) directly. The `tools` and `disallowedTools` fields apply to Claude. Antigravity gets translated tools. Codex does not import those lists.
 

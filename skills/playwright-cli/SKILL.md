@@ -11,7 +11,7 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*)
 Everything below this section is the upstream skill from `@playwright/cli`; keep it unchanged so it can be re-synced. These rules come from real sessions and win over it.
 
 - Open a browser only when the task needs one. If the user says to skip the browser, skip it.
-- Run `playwright-cli list` first and reuse an open session; do not `open` again for each step. Close the sessions you opened when the task is done; `detach` the ones you attached.
+- Run `playwright-cli list` first. Reuse only a matching session for this task, environment and test account. Use headless for ordinary checks. Close only sessions you opened and detach from browsers you attached to. Never use `close-all` or `kill-all`.
 - Write `playwright-cli` in full in every command. Do not put it in a shell variable (`P=playwright-cli; $P open`): zsh does not word-split it, so the call fails with `command not found`.
 - A ref that times out is usually stale. Run `snapshot` or `find` again for fresh refs before retrying; do not retry the same ref.
 - Capture only what is needed (`screenshot e5`, `--filename=...`). Do not post-process images with Python or other tools.
@@ -19,20 +19,20 @@ Everything below this section is the upstream skill from `@playwright/cli`; keep
 - Install or update with Bun: `bun add -g @playwright/cli@latest` (not `npm install -g`).
 - If any command prints "Update available for @playwright/cli", tell the user once in your reply, with the versions and the command above (it may change this skill's upstream part; see `~/.config/formain-setup/docs/skills.md` for the re-sync). Do not update it yourself; carry on with the installed version.
 
-### Signed-in checks: project profile
+### Interactive verification
 
-For pages that need sign-in, use a persistent profile that `playwright-cli` owns, one per project. It never touches the user's own browser, needs no remote debugging, and survives restarts.
+1. For sign-in, SSO, MFA, CAPTCHA, Cloudflare challenges or any manual step, use a visible Playwright window with a persistent profile. If blocked headless, close only your own headless session and open the intended safe entry page headed. Never replay a submission or reuse a one-time login URL. For a 403, distinguish an interactive challenge from a permission denial. If access is denied without a challenge, report the block and request authorized access. Do not evade access controls or retry in a loop.
+2. From the project root, choose a fresh, unique session name per task. Use the same directory and name on every call. For an explicitly requested existing test profile, use its known session or `--profile="<absolute-path>"` instead of `--persistent`. Never open a second browser on a locked profile.
 
-- Profile: `~/.cache/playwright-cli/profiles/<project>`, where `<project>` is the repo folder name. Saved state: `~/.cache/playwright-cli/state/<project>.json`. Never put either inside the repo.
-- **Prefer a login with no human** when the app is the user's own (localhost, staging): a seeded test user, a dev-only login route, or an API call that sets the session. Use what the project already has; do not add one without asking.
-- **First sign-in or expired session:** open the profile headed, ask the user to sign in in that window with a test account (SSO, 2FA, captcha), wait for their "done", then close it:
-  `playwright-cli -s=auth open --headed --profile=~/.cache/playwright-cli/profiles/<project> <url>`
-  Never type the user's passwords or codes yourself.
-- **Every later check:** `playwright-cli -s=<name> open --profile=~/.cache/playwright-cli/profiles/<project> <url>` (headless). If the page shows the login screen, the session expired: do the step above again.
-- **One browser per profile.** If another session already holds the profile (`list` shows it, or `open` fails on a locked profile), reuse that session, or for parallel work save the state once and load it into a clean session:
-  `playwright-cli -s=<holder> state-save ~/.cache/playwright-cli/state/<project>.json`, then `playwright-cli -s=<name> open <url>` and `playwright-cli -s=<name> state-load ~/.cache/playwright-cli/state/<project>.json`. State keeps cookies and localStorage, not IndexedDB or sessionStorage; if the app needs those, wait for the profile.
-- Use only test accounts. If a page shows a personal account, stop and tell the user.
-- Confirm before any outward-facing action (submit, send, buy, delete) on a shared or real environment.
+   ```bash
+   playwright-cli -s=<name> open --headed --persistent "<url>"
+   ```
+
+3. Use an existing authorized test login where appropriate. If a person must act, stop recording and ask them to complete the step in that window and confirm when done. Never request passwords or codes in chat. Do not capture login forms, tokens or challenge responses. Stop on a personal account. If delegated, relay the session name, working directory, profile ownership and required action to the parent so it can ask and resume. Leave the window open and idle while waiting.
+4. After confirmation, run `playwright-cli -s=<name> snapshot` in the same window. Verify the expected page and test account, then continue the original UI flow with fresh refs. If the window closed, reopen with the same name, directory and profile options and check access again. Only observed UI behavior counts. If blocked, report what remains unverified.
+5. On completion or cancellation, run `playwright-cli -s=<name> close` for the session you opened. If the user requests reuse, keep the profile and give the session name and working directory for reopening. Otherwise, after confirming the session closed, run `playwright-cli -s=<name> delete-data` only for a disposable profile created by this task. Never delete an existing, shared, attached or unidentified profile. Report any cleanup failure.
+
+Confirm before any outward-facing action (submit, send, buy, delete) on a shared or real environment.
 
 ### Evidence for approval
 
@@ -40,7 +40,7 @@ When the user must approve a UI change, give evidence they can review without re
 
 ### Attach to a running browser (last resort)
 
-Use `attach` only when the user explicitly asks for their own running browser, or the flow cannot work in a profile (a browser extension, an existing tab's state, a login that blocks automated browsers). Say why before you attach.
+Do not attach to get around an access denial. Use `attach` only when the user explicitly asks for their own running browser, or the flow cannot work in a profile (a browser extension, an existing tab's state, a required browser integration). Say why before you attach.
 
 - Find targets with `playwright-cli list --all`. Running Chrome/Edge: `playwright-cli attach --cdp=chrome -s=<name>` (the user must enable "Allow remote debugging for this browser instance" at `chrome://inspect/#remote-debugging`). Other targets: `--cdp=http://localhost:9222`, `--extension`, `--endpoint=ws://...`, or a paused test's bound name.
 - If attach fails, tell the user what to enable. Do not quit, relaunch, or restart their browser.
