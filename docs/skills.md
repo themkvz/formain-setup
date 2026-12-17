@@ -169,14 +169,19 @@ Signed-in pages: the agent prefers a login with no human (seeded test user, dev-
 
 Attaching to a running browser (`attach --cdp=chrome`, extension) is a last resort, only when you ask for it or a profile cannot work.
 
-When a command prints "Update available", the agent tells you; it never updates the CLI itself.
+The agent reports available updates. It upgrades the CLI only on request.
 
-The body and `references/` are a copy of the skill bundled with `@playwright/cli`; only the frontmatter and the `Local rules` section are ours. To sync after a CLI update:
+The upstream section from `## Quick start` and all references match [Playwright 1.66.0](https://github.com/microsoft/playwright/releases/tag/v1.66.0). The [standalone CLI](https://github.com/microsoft/playwright-cli/releases) has its own release cycle. Version 0.1.26 bundles a prerelease of Playwright 1.66.0 and can show snapshot revisions such as `r1`.
+
+To compare with the latest stable Playwright after upgrading the CLI, run these commands from the repository root.
 
 ```bash
 bun add -g @playwright/cli@latest
-src=~/.bun/install/global/node_modules/playwright-core/lib/tools/skills/playwright-cli   # path printed by playwright-cli --help
-diff -r "$src" ./skills/playwright-cli   # review, then copy the changed upstream files
+tmp="$(mktemp -d)"
+archive="$(npm pack playwright-core@latest --silent --ignore-scripts --pack-destination "$tmp")"
+tar -xzf "$tmp/$archive" -C "$tmp" package/lib/tools/skills/playwright-cli
+src="$tmp/package/lib/tools/skills/playwright-cli"
+diff -ru skills/playwright-cli "$src"
 ```
 
 Keep `name: x-playwright-cli`, the local description and `allowed-tools`, and the `Local rules` section.
