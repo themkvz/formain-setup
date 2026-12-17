@@ -10,7 +10,7 @@ effort: medium
 
 Create one issue from the current conversation. Keep it short and useful: someone who missed the conversation should understand what is wrong or wanted, and when it is done.
 
-Invoking this skill is the approval to create the issue. Do not ask for a draft review unless a required value is missing.
+Create only when the user explicitly authorizes issue creation in the target tracker or project. The user directly invoking this skill to create an issue grants that authorization. Delegation or automatic skill use alone does not. Without authorization, prepare a draft. Do not ask again when authorization is already clear.
 
 ## Process
 
@@ -35,8 +35,8 @@ Invoking this skill is the approval to create the issue. Do not ask for a draft 
    
    Omit any field you cannot justify. Ask one focused question only for a required field that nothing supplies.
 6. **Format.** Use the user's explicit format first, then the applicable tracker or repo issue template. Otherwise inspect 2–3 recent, relevant issues in the same project or team and of the same type, if available. Match the recurring title convention, language, headings and order, detail level, and acceptance criteria style. If examples vary, use the closest issue type. Copy structure only, never facts, status, people, or labels. Even when you follow a pattern or template, leave out optional sections that have no facts for this issue, such as a `Context` heading that would only repeat the title. Use the formats below only when no usable pattern is accessible. Keep required template fields; state unknown facts as unknown, or ask only when required for a valid, actionable issue. Never invent reproduction steps.
-7. **Create.** Write in the tracker's native format (Azure DevOps descriptions are HTML; Jira may need wiki markup or ADF depending on the tool). With a CLI, pass the body through a file or heredoc (`--body-file`) so newlines and backticks survive shell quoting. Before creating, edit the title and body with `~/.agents/skills/x-unslop/SKILL.md` (read it by path). Then check that the issue covers one problem or lists its parts separately, that a duplicate search was done (when the tool can search), that every statement is supported, that the problem and outcome are clear, that required fields are present, and that limits, negations, numbers, and units are intact.
-8. **Report.** Return the identifier, title, and URL in one line. Then one short line listing the fields set (type, priority, assignee, estimate, labels, relations), so a wrong guess is easy to spot. If no suitable authenticated tool exists, name the MCP or CLI needed and print the final title and body ready to paste.
+7. **Prepare or create.** Write in the tracker's native format (Azure DevOps descriptions are HTML; Jira may need wiki markup or ADF depending on the tool). With a CLI, pass the body through a file or heredoc (`--body-file`) so newlines and backticks survive shell quoting. Before creating, edit the title and body with `~/.agents/skills/x-unslop/SKILL.md` (read it by path). Then check that the issue covers one problem or lists its parts separately, that a duplicate search was done (when the tool can search), that every statement is supported, that the problem and outcome are clear, that required fields are present, and that limits, negations, numbers, and units are intact.
+8. **Report.** Without authorization, return the draft and target. When authorized, create the issue and return the identifier, title, URL, and fields set. If no suitable authenticated tool exists, name the MCP or CLI needed and print the final title and body ready to paste.
 
 ## Writing rules
 

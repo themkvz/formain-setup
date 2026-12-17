@@ -99,6 +99,8 @@ and run it only after the user approves.
 
 ## `x-create-issue`
 
+For both tracker skills, a direct user command authorizes the requested action on the specified target. An agent reading the skill or delegating work can only prepare a draft unless the user authorized publication.
+
 User-invoked only. Creates one concise issue from the current conversation using a connected tracker MCP integration or an installed, authenticated CLI. Matches an explicit format, an applicable issue template, or recent relevant issues before using its fallback format.
 
 The fallback body fits the work: What to build and Acceptance criteria for features and tasks, What happened, Expected, and Environment for bugs, with no default Context. It fills tracker fields from the tracker's metadata, using only existing values, and sets native relations (parent, blocks, relates to, duplicate) and attachments.

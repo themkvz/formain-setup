@@ -2,6 +2,19 @@
 
 Canonical agent definitions live in `agents/*.md`.
 
+## Choosing agents
+
+The main agent decides which questions need more evidence. These examples illustrate the choices.
+
+| Task | Useful work | When to stop |
+| --- | --- | --- |
+| Correct a docs link | Check the target inline | The link resolves |
+| Fix a clipped mobile menu | QA checks the affected viewport and keyboard behavior | The menu works and the evidence covers the brief |
+| Fix a calculation bug | Reproduce it, then add a regression test with the fix | The failing case and affected tests pass |
+| Change access rules | Check allowed and denied cases. Request security review for changed trust boundaries | Tests and review cover the relevant permissions |
+
+For substantial work, expect a short plan and updates when results change the next step. Once scope is agreed, the main agent can repair regressions and repeat affected checks. It stops early if progress stalls, with a maximum of three attempts at the same fix. New scope, external actions and explicit review checkpoints stay with you.
+
 ## Debugger
 
 Investigates failures and traces symptoms to root cause before recommending smallest fix.
@@ -12,23 +25,27 @@ Reviews changed attack surface for concrete security vulnerabilities and trust-b
 
 ## Builder
 
-Implements a decided change (approved spec, known-cause fix, mechanical multi-file edit) on Haiku at high effort, then stops. Spawned proactively; limited to Read, Glob, Grep, Edit, Write, Bash, and Skill.
+Implements a decided change (approved spec, known-cause fix, mechanical multi-file edit) on Haiku at high effort, then stops. Claude tools are limited to Read, Glob, Grep, Edit, Write, Bash, and Skill.
 
 ## Verifier
 
-Runs the feature, adds edge-case tests at medium effort, reports problems without changing code.
+Checks unresolved runtime behavior and adds tests for coverage gaps. Reports reproducible failures without editing implementation code.
 
 ## Project Manager
 
-Routes issues, checks blockers, and keeps tracker issues in sync with the code: reads issues, compares them with code and git history, posts updates, ticks criteria that have evidence, sets status (Done only on request), creates issues on request. Does not plan features or test behavior.
+Compares issues with code and git history. Proposes updates based on evidence and leaves behavior checks to QA.
 
 ## QA Assistant
 
-Verifies an issue's change, or a changed UI behavior from a brief, in the browser, by tests, and by code. Reports Done / Missing / Differs / Not covered, posts the evidence comment, ticks verified criteria, and sets the confirmed status.
+Verifies the requested behavior and labels each criterion Done, Missing, Differs or Not covered. Identifies the evidence for each result.
+
+Both tracker agents report by default. Asking QA to verify an issue does not authorize a comment, checkbox change or status transition. Explicit permission to post a comment covers that comment alone.
 
 QA and Verifier follow the [interactive browser workflow](skills.md#x-playwright-cli) for sign-in and manual challenges. QA waits for the handoff to finish before updating the tracker.
 
 Project Manager and QA Assistant read `~/.agents/skills/x-issue-comment/SKILL.md` (and `~/.agents/skills/x-create-issue/SKILL.md` for the project manager) by path, because those skills set `disable-model-invocation`. Those skills read `~/.agents/skills/x-unslop/SKILL.md` by path in the same way.
+
+## Client formats
 
 Claude Code reads the [Markdown agent definitions](https://code.claude.com/docs/en/sub-agents) directly. The `tools` and `disallowedTools` fields apply to Claude. Antigravity gets translated tools. Codex does not import those lists.
 

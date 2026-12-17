@@ -18,7 +18,7 @@ Write your agent instructions, skills, and subagents once in this repository, an
 
 ## SDLC coverage
 
-Built for a solo developer or small team — covers the core delivery stages without heavy process:
+The main agent selects work by risk and available evidence. A small fix can stay inline. A visual change may need only QA. For larger tasks, you see the plan, meaningful progress and verification results. See [how agents work together](docs/agents.md#choosing-agents).
 
 | Stage | Agents | Skills | Responsibility |
 | --- | --- | --- | --- |

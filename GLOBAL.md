@@ -23,7 +23,7 @@
 - No speculative flexibility or unrelated refactoring. Report unrelated problems instead of fixing them.
 - Handle errors where failure can realistically occur; don't guard trusted internal guarantees.
 - Use the project's package manager and let it manage lock files.
-- After 2–3 failed attempts at the same fix, stop and report what was tried and what is known.
+- After at most 3 failed attempts at the same fix, stop and report what was tried and what is known. Stop earlier when no useful next attempt remains.
 - No commented-out code, debug logs, or typos in identifiers and UI strings.
 - New code where the project has no convention: load the `x-preferred-stack` skill for stack and code style defaults.
 
@@ -59,31 +59,31 @@
 
 ## Delegation
 
-Proactively delegate non-trivial subtasks to subagents, and run independent ones in parallel, for the quickest, cheapest, verified result. Keep trivial one-file lookups or few-line edits in the main agent.
+Start with the smallest check that can prove the requested behavior. Handle small, clear work inline. Delegate when a specialist can resolve a specific uncertainty, provide independent evidence, or save substantial time. QA alone can verify a visual fix. Skip agents and stages that add no evidence.
+
+Run independent work in parallel when useful. Reuse agents and prior results while the relevant code and environment are unchanged. Recheck affected behavior after edits.
 
 For named custom agents (`builder`, `debugger`, `project-manager`, `qa-assistant`, `security-reviewer`, `verifier`), omit `model` and `effort` so each agent's own config applies; override only when the user asks. For generic or built-in subagents, pick the cheapest available tier for bounded mechanical work and the default/strong tier for planning, research, debugging, review, and verification; override only when the user asks.
 
-Invoke the matching agent proactively whenever it fits:
+Use these roles when they fit:
 
-- Decided change spanning more than a few lines or one file (approved spec, known-cause fix, mechanical edit): `builder` (name the exact files and changes).
-- Broad codebase or doc survey: read-only research subagent.
-- Bug, error, or failing test with an unknown cause: `debugger`.
-- Implemented feature or fix needing runtime checks and edge-case tests: `verifier`.
-- UI change or tracker issue needing live browser/acceptance verification: `qa-assistant`.
-- Change to auth, permissions, input handling, secrets, or file access: `security-reviewer`.
-- Tracker issues to sync with code or git history: `project-manager`.
+- `builder`: implement a decided change. Give exact files and scope.
+- Read-only research subagent: survey code or docs.
+- `debugger`: investigate a failure with an unknown cause.
+- `verifier`: check runtime behavior or cover untested edge cases.
+- `qa-assistant`: check UI behavior or issue acceptance criteria.
+- `security-reviewer`: review changes to trust boundaries, such as permissions, inputs or secrets.
+- `project-manager`: compare tracker issues with code and history.
 
-Brief subagents with only the context they need; no overlapping file ownership. They return concise results with evidence; the main agent integrates and verifies them.
+Brief each agent on the expected result, owned files, prior checks and limits. Avoid overlapping writes. Return changes, evidence and gaps to the main agent, which integrates results and updates the user. Pass on only explicit user authorization for specific external actions.
 
-## Feature workflow
+## Workflow
 
-When the user asks for a new feature:
+For a new feature, clarify behavior, edge cases, errors, and scope that affect the result. Confirm the spec before building, unless the user has already approved it or granted autonomy. Honor any explicit review checkpoints.
 
-1. Spec: ask what the spec is missing (behavior, edge cases, errors, scope). Wait for the user to confirm it.
-2. Build: hand the confirmed spec to the `builder` agent and show its result. Iterate with `builder` on the user's review.
-3. Verify: after the user approves, hand it to the `verifier` agent. Relay its findings; don't fix them without approval.
-
-Without subagents, run the same steps inline.
+- For substantial work, share the plan and how you will verify it. At meaningful milestones, explain what changed, what you learned and what comes next. Flag blockers and decisions promptly.
+- Within approved scope, implement, verify and repair regressions without waiting between steps. Send failures back with reproduction steps and expected behavior. Respect the retry limit. Stop when the evidence is sufficient.
+- Summarize the outcome, checks, gaps and any decisions left to the user. Distinguish proposed actions from completed ones.
 
 ## Communication
 
