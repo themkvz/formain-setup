@@ -133,6 +133,10 @@ for target in "${GLOBAL_CONTEXT_TARGETS[@]}"; do
   check_link "$target" "$INSTALL_DIR/GLOBAL.md"
 done
 
+if [[ -f "$HOME/.codex/AGENTS.override.md" ]] && grep -q '[^[:space:]]' "$HOME/.codex/AGENTS.override.md"; then
+  warn "Codex AGENTS.override.md shadows the shared global instructions"
+fi
+
 section "Shared skills"
 
 check_skill() {
@@ -200,6 +204,10 @@ check_agent() {
 
   ok "$name"
 
+  if [[ -n "$(frontmatter_value "codex-sandbox" "$agent")" ]]; then
+    warn "$name uses obsolete codex-sandbox; Codex inherits the parent session permissions"
+  fi
+
   if is_managed_install "$INSTALL_DIR"; then
     if [[ ! -f "$INSTALL_DIR/agents/$name" ]]; then
       fail "Missing compiled agent: $INSTALL_DIR/agents/$name (run bootstrap.sh)"
@@ -258,17 +266,19 @@ for codex_agent in "$CODEX_AGENT_DIR"/*.toml; do
 done
 
 if command -v agy >/dev/null 2>&1; then
-  agy_agents="$(agy agents 2>/dev/null || true)"
+  if agy_agents="$(agy agents 2>/dev/null)"; then
+    while IFS= read -r agent; do
+      agent_id="$(basename "$agent" .md)"
 
-  while IFS= read -r agent; do
-    agent_id="$(basename "$agent" .md)"
-
-    if grep -Fxq -- "$agent_id" <<<"$agy_agents"; then
-      ok "agy loads agent: $agent_id"
-    else
-      warn "agy did not load agent: $agent_id"
-    fi
-  done < <(agent_sources)
+      if grep -Fxq -- "$agent_id" <<<"$agy_agents"; then
+        ok "agy loads agent: $agent_id"
+      else
+        warn "agy did not load agent: $agent_id"
+      fi
+    done < <(agent_sources)
+  else
+    warn "Could not list agy agents"
+  fi
 fi
 
 section "Playwright CLI config"
@@ -368,7 +378,10 @@ show_version() {
   fi
 
   local output
-  output="$("$@" 2>&1 || true)"
+  if ! output="$("$@" 2>/dev/null)"; then
+    warn "$binary installed but version unavailable"
+    return
+  fi
   output="${output%%$'\n'*}"
 
   if [[ -n "$output" ]]; then
@@ -388,6 +401,14 @@ show_version playwright-cli playwright-cli --version
 section "Claude integrations"
 
 if command -v claude >/dev/null 2>&1; then
+  if is_managed_install "$INSTALL_DIR"; then
+    if claude plugin validate "$INSTALL_DIR" --strict >/dev/null 2>&1; then
+      ok "Claude components validated"
+    else
+      warn "Claude component validation failed (run claude plugin validate $INSTALL_DIR --strict)"
+    fi
+  fi
+
   plugin_output="$(claude plugin list 2>/dev/null || true)"
 
   if grep -q 'ponytail' <<<"$plugin_output"; then

@@ -2,7 +2,7 @@
 
 A unified configuration system for AI coding agents, shared skills, and development workflows.
 
-Write your agent instructions, skills, and subagents once in this repository, and link them into Claude Code, Codex CLI, and Antigravity (Gemini).
+Write your agent instructions, skills, and subagents once in this repository, and link them into Claude Code, Codex CLI, and Google Antigravity CLI (`agy`, Gemini).
 
 **Who it's for:** developers who use more than one AI coding agent and want the same baseline behavior in all of them without copying files between tool folders.
 
@@ -61,9 +61,9 @@ This repository is the source of truth. `bootstrap.sh` compiles `GLOBAL.md`, win
 ### Notable decisions
 
 * **Compile once, link everywhere.** `bootstrap.sh` compiles `GLOBAL.md`, winning skills, agents, docs, and helper scripts into `~/.config/formain-setup/` and symlinks tool folders to it, so moving or deleting the Git clone never breaks your setup. Re-run `./bootstrap.sh` after editing the repository. Antigravity and Codex agents are still generated into each tool's folder.
-* **Antigravity and Codex agents are generated.** Antigravity expects native tool names in a YAML list and rejects Claude model tiers, so `scripts/sync-gemini-agents.sh` writes `~/.gemini/config/agents/<name>/agent.md`. Codex needs TOML, so `scripts/sync-codex-agents.sh` turns the description, body, and `codex-*` frontmatter keys of each `agents/*.md` into `~/.codex/agents/<name>.toml`. The sandbox defaults to `read-only` unless an agent sets `codex-sandbox`.
+* **Antigravity and Codex agents are generated.** Antigravity expects native tool names in a YAML list and rejects Claude model tiers, so `scripts/sync-gemini-agents.sh` writes `~/.gemini/config/agents/<name>/agent.md`. Codex needs TOML, so `scripts/sync-codex-agents.sh` turns the description, body, and `codex-*` frontmatter keys of each `agents/*.md` into `~/.codex/agents/<name>.toml`. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) inherit the parent session’s sandbox and approvals. Start a read-only session when review work must stay read-only.
 * **Small global context.** `GLOBAL.md` only holds behavior useful in nearly every session: scope, evidence-first investigation, minimal changes, verification, safety, and concise communication. Framework and project knowledge lives in skills or in each project.
-* **Skills load on demand.** Most skills are user-invoked only (`disable-model-invocation: true`), so they don't use up context until you call them with `/x-<name>`.
+* **Skills load on demand.** Most skills require explicit invocation in Claude Code and Codex. See [skill discovery and invocation](docs/skills.md) for client differences.
 * **Safety lives in tool permissions, not prompts.** Rules such as "approval before push" and "no force push or `git reset --hard`" belong in each tool's permission settings. This repository doesn't manage those settings.
 * **CLIs over context-heavy MCP servers.** It uses the Context7 CLI and Playwright CLI instead of their MCP servers.
 * **Token-efficient tooling.** RTK compresses shell and tool output, and the Ponytail Claude plugin encourages smaller implementations. `doctor.sh` reports whether both are present.
@@ -75,8 +75,8 @@ What `bootstrap.sh` sets up for each tool:
 
 * **Claude Code:** `~/.claude/CLAUDE.md`, `~/.claude/skills/x-*`, `~/.claude/agents/*.md`
 * **Codex CLI:** `~/.codex/AGENTS.md`, `~/.codex/agents/*.toml` (generated)
-* **Antigravity / Gemini:** `~/.gemini/GEMINI.md`, `~/.gemini/config/skills/x-*`, `~/.gemini/config/agents/*/agent.md` (generated)
-* **Shared skill folders:** `~/.agents/skills/x-*`
+* **Google Antigravity CLI (`agy`):** `~/.gemini/GEMINI.md`, `~/.gemini/config/skills/x-*`, `~/.gemini/config/agents/*/agent.md` (generated)
+* **Shared skills:** Codex and recent Antigravity releases also scan `~/.agents/skills/x-*`.
 
 Requirements:
 
@@ -113,7 +113,13 @@ Check the result:
 ./scripts/doctor.sh
 ```
 
-A healthy setup ends with `Failures: 0`. A warning usually means an optional CLI isn't installed.
+A healthy setup ends with `Failures: 0`. Review warnings even when the checks pass. A global Codex override can hide the shared instructions, and a CLI can fail to load valid files.
+
+| Client | How to check the active setup |
+| --- | --- |
+| Claude Code | Use [`/memory`](https://code.claude.com/docs/en/memory) to inspect loaded instructions. Run `claude plugin validate ~/.config/formain-setup --strict` to check compiled skills and agents. Plugin directory submission checks do not apply to this local setup. |
+| Codex CLI | Run `codex doctor` for client health. Check [instruction precedence](https://developers.openai.com/codex/guides/agents-md/) if `~/.codex/AGENTS.override.md` exists or you set a custom `CODEX_HOME`. Bootstrap uses the default paths. |
+| Antigravity CLI | Run `agy agents` to list discovered agents. Use `/skills reload` after changing skills. The generator targets Antigravity, not the separate Gemini CLI agent format. |
 
 What bootstrap does with files that already exist:
 
@@ -145,7 +151,7 @@ Rollback: run `uninstall.sh` to remove the links, then run `bootstrap.sh` again 
 ## Usage
 
 * Global instructions: edit `GLOBAL.md` in the repository and re-run `./bootstrap.sh`.
-* Skills: run a user-invoked skill with `/x-<name>`, for example `/x-ship-check` or `/x-wait-what`. Full list: [docs/skills.md](docs/skills.md).
+* Skills: run `/x-ship-check` in Claude Code or Antigravity and `$x-ship-check` in Codex. Full list: [docs/skills.md](docs/skills.md).
 * Agents: after changing `agents/*.md`, regenerate the Antigravity and Codex copies (or re-run `./bootstrap.sh`):
 
   ```bash

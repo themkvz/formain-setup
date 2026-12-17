@@ -87,6 +87,9 @@ for agent in "$TEST_HOME"/.ai/agents/*.md; do
   assert_link "$TEST_HOME/.claude/agents/$name" "$INSTALL_DIR/agents/$name"
   [[ -s "$TEST_HOME/.gemini/config/agents/$agent_id/agent.md" && ! -L "$TEST_HOME/.gemini/config/agents/$agent_id/agent.md" ]] || die "Missing Gemini agent: $agent_id/agent.md"
   [[ -s "$TEST_HOME/.codex/agents/$agent_id.toml" ]] || die "Missing Codex agent: $agent_id.toml"
+  if grep -q '^sandbox_mode[[:space:]]*=' "$TEST_HOME/.codex/agents/$agent_id.toml"; then
+    die "Codex agent specifies obsolete sandbox_mode: $agent_id"
+  fi
 done
 pass "agent links, Gemini agents, and Codex agents synced even without initial +x"
 
@@ -197,6 +200,46 @@ env HOME="$TEST_HOME" PATH="/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > 
 grep -q '^Failures: 0$' "$TEST_HOME/doctor.log" || die "doctor.sh reported failures"
 pass "doctor"
 
+echo "==> Doctor reports overrides and unavailable tools accurately"
+
+printf ' \n\t\n' > "$TEST_HOME/.codex/AGENTS.override.md"
+env HOME="$TEST_HOME" PATH="/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-whitespace.log" || die "doctor.sh failed"
+if grep -q 'AGENTS.override.md shadows' "$TEST_HOME/doctor-whitespace.log"; then
+  die "doctor.sh warned on whitespace-only override"
+fi
+printf 'custom instructions\n' > "$TEST_HOME/.codex/AGENTS.override.md"
+mkdir -p "$TEST_HOME/bin"
+cat > "$TEST_HOME/bin/agy" <<'EOF'
+#!/usr/bin/env bash
+echo 'agy error' >&2
+exit 1
+EOF
+cat > "$TEST_HOME/bin/claude" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == "--version" ]]; then echo 'startup warning' >&2; echo 'test version'; exit 0; fi
+if [[ "$1" == plugin && "$2" == validate ]]; then exit 1; fi
+exit 0
+EOF
+chmod +x "$TEST_HOME/bin/agy" "$TEST_HOME/bin/claude"
+env HOME="$TEST_HOME" PATH="$TEST_HOME/bin:/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-tools.log" || die "doctor.sh failed"
+grep -q '^! Codex AGENTS.override.md shadows' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed override"
+grep -q '^! Could not list agy agents$' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed agy error"
+grep -q '^! agy installed but version unavailable$' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed version error"
+grep -q '^! Claude component validation failed' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed Claude validation error"
+grep -q '^✓ claude: test version$' "$TEST_HOME/doctor-tools.log" || die "doctor.sh confused stderr with version"
+if grep -Eq '^! agy did not load agent:|^✓ agy: agy error' "$TEST_HOME/doctor-tools.log"; then
+  die "doctor.sh misreported agy error"
+fi
+cat > "$TEST_HOME/bin/agy" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == agents ]]; then echo builder; else echo 'test version'; fi
+EOF
+env HOME="$TEST_HOME" PATH="$TEST_HOME/bin:/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-agents.log" || die "doctor.sh failed"
+grep -q '^✓ agy loads agent: builder$' "$TEST_HOME/doctor-agents.log" || die "doctor.sh missed loaded agent"
+grep -q '^! agy did not load agent: debugger$' "$TEST_HOME/doctor-agents.log" || die "doctor.sh missed absent agent"
+rm "$TEST_HOME/.codex/AGENTS.override.md"
+pass "doctor reports override and tool errors"
+
 echo "==> Doctor compares generated agents by content"
 
 touch -t 200001010000 \
@@ -242,6 +285,7 @@ cat > "$TEST_HOME/.ai/agents.local/local-agent.md" <<'EOF'
 name: local-agent
 description: Local agent for testing
 tools: Read
+codex-sandbox: workspace-write
 ---
 Local agent body
 EOF
@@ -270,6 +314,9 @@ grep -q 'Local override verifier' "$INSTALL_DIR/agents/verifier.md" ||
 [[ -s "$TEST_HOME/.gemini/config/agents/local-agent/agent.md" && ! -L "$TEST_HOME/.gemini/config/agents/local-agent/agent.md" ]] ||
   die "Missing local Gemini agent"
 [[ -s "$TEST_HOME/.codex/agents/local-agent.toml" ]] || die "Missing local Codex agent"
+if grep -q '^sandbox_mode[[:space:]]*=' "$TEST_HOME/.codex/agents/local-agent.toml"; then
+  die "Local agent emitted obsolete sandbox_mode"
+fi
 grep -q 'Local override verifier' "$TEST_HOME/.gemini/config/agents/verifier/agent.md" ||
   die "Gemini verifier not overridden by agents.local"
 grep -q 'Local override verifier' "$TEST_HOME/.codex/agents/verifier.toml" ||
@@ -278,6 +325,7 @@ grep -q 'Local override verifier' "$TEST_HOME/.codex/agents/verifier.toml" ||
 env HOME="$TEST_HOME" PATH="/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-local.log" ||
   { cat "$TEST_HOME/doctor-local.log"; die "doctor.sh failed with local overlays"; }
 grep -q '^Failures: 0$' "$TEST_HOME/doctor-local.log" || die "doctor.sh reported failures with local overlays"
+grep -q '^! local-agent.md uses obsolete codex-sandbox' "$TEST_HOME/doctor-local.log" || die "doctor.sh missed obsolete local sandbox"
 pass "local overlays compiled, linked, synced, not pruned, and pass doctor"
 
 rm -rf "$TEST_HOME/.ai/skills.local" "$TEST_HOME/.ai/agents.local"

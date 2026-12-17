@@ -28,7 +28,7 @@ Verifies an issue's change, or a changed UI behavior from a brief, in the browse
 
 Both read `~/.agents/skills/x-issue-comment/SKILL.md` (and `~/.agents/skills/x-create-issue/SKILL.md` for the project manager) by path, because those skills set `disable-model-invocation`. Those skills read `~/.agents/skills/x-unslop/SKILL.md` by path in the same way.
 
-Claude consumes shared Markdown agent definitions directly.
+Claude Code reads the [Markdown agent definitions](https://code.claude.com/docs/en/sub-agents) directly. The `tools` and `disallowedTools` fields apply to Claude. Antigravity gets translated tools. Codex does not import those lists.
 
 Antigravity requires native tool names in a YAML list and rejects Claude model tiers, generated from every `agents/*.md` with:
 
@@ -42,18 +42,19 @@ Codex requires TOML definitions, generated from every `agents/*.md` (description
 ./scripts/sync-codex-agents.sh
 ```
 
+[Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) inherit permissions, approval settings, and MCP servers from the parent. A read-only role description cannot prevent writes. Use `codex --sandbox read-only` for an enforced read-only filesystem review. Use a parent session with workspace writes for implementation or test edits.
 
-The generated TOML uses `codex-sandbox` from the frontmatter and defaults to `sandbox_mode = "read-only"` when it is absent.
+**Upgrading local agents.** Remove `codex-sandbox` from `agents.local/*.md` and rerun `./bootstrap.sh`. The generator no longer emits `sandbox_mode`. If an older client enforced that field, set the parent sandbox before upgrading.
 
 ## Model settings
 
-Model, effort, tools, and Codex sandbox are set in each file's frontmatter (`model`/`effort` for Claude, `codex-*` for Codex, `gemini-model` for Antigravity: `inherit`, `flash_lite`, `flash`, or `pro`).
+Use `model` and `effort` for Claude Code, `codex-model` and `codex-effort` for Codex, and `gemini-model` for Antigravity. Claude aliases can resolve to different versions over time.
 
 Current picks:
 
 | Agents | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
-| `builder`, `project-manager`, `qa-assistant` | `haiku` (Haiku 5.5) / high | `gpt-6.1-terra` / high | `flash` |
-| `debugger`, `security-reviewer`, `verifier` | `opus` (Opus 5.5) / medium | `gpt-6.2-sol` / high | `inherit` |
+| `builder`, `project-manager`, `qa-assistant` | `haiku` / high | `gpt-6.1-terra` / high | `flash` |
+| `debugger`, `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
 
-Antigravity agents accept only a tier, not a model ID (`agy plugin validate` rejects `gemini-4-neon`), and no per-agent effort. `inherit` runs the session model, so set the session to Gemini 4 Neon to get Neon. The model behind `flash` is chosen by Antigravity's server; Hydrogen can't be pinned per agent.
+[Antigravity subagents](https://antigravity.google/docs/subagents/) select a tier. Use `inherit` to follow the session model, or `flash` or `pro` to request a tier. The generator also accepts `flash_lite`, validated with `agy` 1.5.32. Session flags such as `--model` and `--effort` apply to the CLI session.

@@ -6,7 +6,6 @@ model: opus
 effort: medium
 codex-model: gpt-6.2-sol
 codex-effort: high
-codex-sandbox: workspace-write
 gemini-model: inherit
 ---
 

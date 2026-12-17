@@ -18,12 +18,10 @@ sync_agent() {
   description="$(plain_description "$source")" || exit 1
   description="$(escape_double_quoted "$description")"
 
-  # Codex-specific model/effort from frontmatter. Absent means: inherit
-  # Codex's default model/effort.
-  local codex_model codex_effort codex_sandbox
+  # Absent model/effort use Codex's subagent defaults or parent settings.
+  local codex_model codex_effort
   codex_model="$(frontmatter_value "codex-model" "$source")"
   codex_effort="$(frontmatter_value "codex-effort" "$source")"
-  codex_sandbox="$(frontmatter_value "codex-sandbox" "$source")"
 
   # Strip YAML frontmatter from shared Markdown agent.
   body="$(frontmatter_body "$source")"
@@ -43,7 +41,6 @@ sync_agent() {
     echo "description = \"$description\""
     [[ -n "$codex_model" ]] && echo "model = \"$codex_model\""
     [[ -n "$codex_effort" ]] && echo "model_reasoning_effort = \"$codex_effort\""
-    echo "sandbox_mode = \"${codex_sandbox:-read-only}\""
     echo
     # Literal string: backslashes in the body stay as written.
     echo "developer_instructions = '''"

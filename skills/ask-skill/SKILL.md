@@ -27,7 +27,7 @@ If shell access outside the active workspace is blocked by a sandbox, read `~/.c
 
 Descriptions can span several lines (`description: >`), so read up to the second `---`; if a file's output has no second `---`, Read that file. Skip `x-ask-skill` itself. The installed name is the frontmatter `name` (`x-<dir>`).
 
-Note `disable-model-invocation: true`: those skills are manual-only, are missing from the agent's own skill list, and are the ones the user most likely forgot. Note `argument-hint` for the command line.
+Note `disable-model-invocation: true`: Claude Code hides these skills from automatic selection. Codex uses `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Do not assume Antigravity honors either setting. Note `argument-hint` for the command line.
 
 Other installed skills (plugins, `anthropic-skills:*`, `expo:*`, built-ins) come from the skill list already in your context. Consider them only when no shared skill fits well, or when one is clearly better for this situation.
 
@@ -37,11 +37,11 @@ Match on what the skill does against where the work stands, not on shared keywor
 
 ## 4. Answer
 
-Keep it short. Use this shape:
+Use `$x-<name>` in Codex and `/x-<name>` in Claude Code or Antigravity. Preserve the native invocation for other installed skills. Use this shape:
 
 ```markdown
 **Pick:** `x-<name>`: <one line why it fits this session>
-**Run:** `/x-<name> <arguments filled from context>`
+**Run:** `<client command> <arguments filled from context>`
 **Alt:** `<name>`: <when to choose it instead>
 **Run it?**
 ```

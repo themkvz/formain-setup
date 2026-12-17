@@ -2,7 +2,13 @@
 
 Shared skills live in `skills/<name>/SKILL.md`. `bootstrap.sh` links each one as `x-<name>` into `~/.claude/skills/`, `~/.gemini/config/skills/`, and `~/.agents/skills/`.
 
-Skills marked **user-invoked only** set `disable-model-invocation: true` (Claude Code, agy) and ship `agents/openai.yaml` with `allow_implicit_invocation: false` (Codex): the agent will not load them on its own, you run them with `/x-<name>`. `doctor.sh` fails when a manual skill misses the Codex file.
+Examples below use slash commands. **User-invoked only** describes the policy for Claude Code and Codex.
+
+| Client | Run a skill | Discovery |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `/x-ship-check` | `disable-model-invocation: true` prevents automatic invocation. |
+| [Codex](https://developers.openai.com/codex/skills/) | `$x-ship-check` | `agents/openai.yaml` sets `policy.allow_implicit_invocation: false`. Doctor checks for this setting on manual skills. |
+| [Antigravity CLI](https://antigravity.google/docs/skills/) | `/x-ship-check` | Antigravity can select skills by description. Google does not document Claude’s manual-only flag. Keep approval requirements in the workflow. |
 
 Stack-specific skills are manual too. Their hint lives in the project that uses the stack, not in global context (see the BFF hint below).
 
