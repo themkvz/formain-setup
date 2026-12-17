@@ -13,6 +13,8 @@ The main agent decides which questions need more evidence. These examples illust
 | Fix a calculation bug | Reproduce it, then add a regression test with the fix | The failing case and affected tests pass |
 | Change access rules | Check allowed and denied cases. Request security review for changed trust boundaries | Tests and review cover the relevant permissions |
 
+Use the [completion criteria](../GLOBAL.md#verification) that match the requested outcome. A successful build alone cannot confirm a UI change or a performance improvement. If an environment blocks an important check, report what remains unknown. Request [a code review](skills.md#x-review) for a second opinion or [save a handoff](skills.md#x-handoff) to pause.
+
 For substantial work, expect a short plan and updates when results change the next step. Once scope is agreed, the main agent can repair regressions and repeat affected checks. It stops early if progress stalls, with a maximum of three attempts at the same fix. New scope, external actions and explicit review checkpoints stay with you.
 
 ## Debugger

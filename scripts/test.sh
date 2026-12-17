@@ -455,13 +455,16 @@ echo "==> Doctor warns on out-of-date compiled files and clears after re-bootstr
 
 OOD_HOME="$TEST_HOME/ood-home"
 mkdir -p "$OOD_HOME/repo"
-cp -R "$REPO/GLOBAL.md" "$REPO/bootstrap.sh" "$REPO/agents" "$REPO/skills" "$REPO/scripts" \
+cp -R "$REPO/GLOBAL.md" "$REPO/bootstrap.sh" "$REPO/agents" "$REPO/skills" "$REPO/scripts" "$REPO/docs" \
   "$OOD_HOME/repo/"
 env HOME="$OOD_HOME" "$OOD_HOME/repo/bootstrap.sh" >/dev/null
 
 printf '\n# updated\n' >> "$OOD_HOME/repo/GLOBAL.md"
 printf '\nupdated\n' >> "$OOD_HOME/repo/skills/unslop/SKILL.md"
 printf '\nupdated\n' >> "$OOD_HOME/repo/agents/builder.md"
+printf '\nupdated\n' >> "$OOD_HOME/repo/docs/skills.md"
+printf '\n# updated\n' >> "$OOD_HOME/repo/scripts/uninstall.sh"
+rm "$OOD_HOME/.config/formain-setup/scripts/doctor.sh"
 
 env HOME="$OOD_HOME" PATH="/usr/bin:/bin" "$OOD_HOME/repo/scripts/doctor.sh" > "$TEST_HOME/doctor-ood.log" ||
   { cat "$TEST_HOME/doctor-ood.log"; die "doctor.sh failed when compiled setup was out of date"; }
@@ -471,6 +474,12 @@ grep -q '^! Compiled skill out of date: unslop' "$TEST_HOME/doctor-ood.log" ||
   { cat "$TEST_HOME/doctor-ood.log"; die "doctor.sh missed out-of-date skill"; }
 grep -q '^! Compiled agent out of date: builder.md' "$TEST_HOME/doctor-ood.log" ||
   { cat "$TEST_HOME/doctor-ood.log"; die "doctor.sh missed out-of-date agent"; }
+grep -q '^! Compiled docs missing or out of date' "$TEST_HOME/doctor-ood.log" ||
+  { cat "$TEST_HOME/doctor-ood.log"; die "doctor.sh missed out-of-date docs"; }
+grep -q '^! Compiled script missing or out of date: uninstall.sh' "$TEST_HOME/doctor-ood.log" ||
+  { cat "$TEST_HOME/doctor-ood.log"; die "doctor.sh missed out-of-date script"; }
+grep -q '^! Compiled script missing or out of date: doctor.sh' "$TEST_HOME/doctor-ood.log" ||
+  { cat "$TEST_HOME/doctor-ood.log"; die "doctor.sh missed missing script"; }
 
 env HOME="$OOD_HOME" "$OOD_HOME/repo/bootstrap.sh" >/dev/null
 env HOME="$OOD_HOME" PATH="/usr/bin:/bin" "$OOD_HOME/repo/scripts/doctor.sh" > "$TEST_HOME/doctor-refreshed.log" ||

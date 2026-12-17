@@ -190,6 +190,22 @@ diff -ru skills/playwright-cli "$src"
 
 Keep `name: x-playwright-cli`, the local description and `allowed-tools`, and the `Local rules` section.
 
+## `x-review`
+
+Request a read-only code review. By default it covers staged, unstaged and relevant untracked changes. Specify a base for committed branch work. A fresh reviewer can check non-trivial changes independently. The report identifies inline reviews, ranks concrete findings by severity and lists unverified areas. No fixes or tracker writes.
+
+```text
+/x-review
+/x-review path src/billing
+/x-review base main focus on backwards compatibility
+```
+
+## `x-handoff`
+
+Use `/x-handoff` to save a concise local note before changing sessions. In Codex, use `$x-handoff`. In the next client, open the same worktree and run `/x-handoff resume` or `$x-handoff resume`. The agent checks the branch, commit, files and prior results before continuing. A note cannot authorize external actions.
+
+One note per worktree lives at `git rev-parse --git-path formain-handoff.md`. It stays outside the tracked files and does not travel with a clone. If the client cannot write Git metadata, copy the sanitized note returned in chat into the next session.
+
 ## `x-ship-check`
 
 User-invoked only. Final pre-launch verification for any product type: website, web app, internal tool, backend/API, worker, CLI, or mobile app. Detects the product type, runs the project's own checks, walks the matching checklists, and reports findings with evidence and a ship verdict. Changes nothing.

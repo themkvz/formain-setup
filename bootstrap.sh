@@ -146,7 +146,7 @@ else
     echo "Pruned compiled agent: $stale"
   done
 
-  for script in lib.sh doctor.sh uninstall.sh sync-gemini-agents.sh sync-codex-agents.sh; do
+  for script in "${INSTALLED_SCRIPTS[@]}"; do
     cp "$AI_HOME/scripts/$script" "$INSTALL_DIR/scripts/$script"
   done
   chmod +x "$INSTALL_DIR"/scripts/*.sh

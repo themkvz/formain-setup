@@ -125,6 +125,18 @@ if (( ! running_from_install )); then
   if [[ -f "$INSTALL_DIR/GLOBAL.md" ]] && ! cmp -s "$AI_HOME/GLOBAL.md" "$INSTALL_DIR/GLOBAL.md"; then
     warn "Compiled GLOBAL.md out of date (run bootstrap.sh)"
   fi
+
+  if is_managed_install "$INSTALL_DIR"; then
+    if [[ -d "$AI_HOME/docs" ]] && ! diff -rq "$AI_HOME/docs" "$INSTALL_DIR/docs" >/dev/null 2>&1; then
+      warn "Compiled docs missing or out of date (run bootstrap.sh)"
+    fi
+
+    for script in "${INSTALLED_SCRIPTS[@]}"; do
+      if ! cmp -s "$AI_HOME/scripts/$script" "$INSTALL_DIR/scripts/$script"; then
+        warn "Compiled script missing or out of date: $script (run bootstrap.sh)"
+      fi
+    done
+  fi
 fi
 
 section "Global context links"

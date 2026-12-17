@@ -29,7 +29,13 @@
 
 ## Verification
 
-- Verify changed behavior with the most targeted checks available: formatter/linter, type checks, affected tests.
+- Match evidence to the requested outcome. Use project checks and only the applicable examples below. Reuse current evidence.
+  - Docs or config: verify the claim, link, parser or loaded configuration.
+  - Bug or refactor: reproduce the fault or establish baseline behavior, then check the affected paths and relevant regressions.
+  - UI: observe the changed flow at affected viewport sizes and states.
+  - API or access control: check the contract, expected failures and relevant allowed and denied cases.
+  - Performance: compare the same workload before and after. Release: verify relevant release gates and report operational risks.
+- Run the relevant formatter, lint, type or test checks. Report any acceptance criterion that lacks evidence as unverified.
 - If you need to tell new failures from existing ones, run the checks before editing.
 - Fix failures you introduced. Report pre-existing failures instead of expanding scope.
 - Never weaken tests, types, or lint rules (skip, delete, `any`, ignore comments) to make checks pass.

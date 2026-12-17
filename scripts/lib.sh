@@ -7,6 +7,7 @@ INSTALL_DIR="$HOME/.config/formain-setup"
 LEGACY_AI_HOME="$HOME/.ai"
 AGENT_SOURCE_DIRS=("$AI_HOME/agents" "$AI_HOME/agents.local")
 SKILL_SOURCE_DIRS=("$AI_HOME/skills" "$AI_HOME/skills.local")
+INSTALLED_SCRIPTS=(lib.sh doctor.sh uninstall.sh sync-gemini-agents.sh sync-codex-agents.sh)
 GLOBAL_CONTEXT_TARGETS=("$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.gemini/GEMINI.md")
 SKILL_LINK_DIRS=("$HOME/.claude/skills" "$HOME/.gemini/config/skills" "$HOME/.agents/skills")
 CLAUDE_AGENT_DIR="$HOME/.claude/agents"

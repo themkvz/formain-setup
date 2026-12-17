@@ -27,7 +27,8 @@ The main agent selects work by risk and available evidence. A small fix can stay
 | Design | — *(main agent)* | `x-preferred-stack`, `x-design-patterns`, `x-bff-api-architecture-flow`, `x-design-system-board` | Pick stack defaults, structure code and auth flows, outline UI design tokens. |
 | Build & fix | `builder`, `debugger` | `x-bff-api-client`, `x-find-docs`, `x-write-tests`, `x-dockerfile`, `x-untangle-codebase` | Implement specs, find root causes, check current docs, write behavior-first tests, optimize Dockerfiles, untangle codebase structure. |
 | Verify & QA | `verifier`, `qa-assistant` | `x-write-tests`, `x-playwright-cli`, `x-issue-comment`, `x-unslop` | Run features, add edge-case tests, verify UI flows in a real browser, post QA comments. |
-| Review & ship | `security-reviewer` | `x-ship-check` | Audit changed attack surface for security issues and run pre-launch checks. |
+| Review & ship | Main or independent reviewer, `security-reviewer` | `x-review`, `x-ship-check` | Review the diff, assess security risk or check release readiness. |
+| Pause & resume | Main | `x-handoff` | Save task context locally and check it against the worktree before continuing. |
 
 ## Architecture
 
@@ -113,6 +114,8 @@ Check the result:
 ./scripts/doctor.sh
 ```
 
+Run the doctor from the clone to detect stale instructions, agents, skills, docs and installed helper scripts. Re-run `./bootstrap.sh` to refresh them. The standalone doctor can only inspect the installed copy.
+
 A healthy setup ends with `Failures: 0`. Review warnings even when the checks pass. A global Codex override can hide the shared instructions, and a CLI can fail to load valid files.
 
 | Client | How to check the active setup |
@@ -152,7 +155,7 @@ Rollback: run `uninstall.sh` to remove the links, then run `bootstrap.sh` again 
 
 * Global instructions: edit `GLOBAL.md` in the repository and re-run `./bootstrap.sh`.
 * Skills: run `/x-ship-check` in Claude Code or Antigravity and `$x-ship-check` in Codex. Full list: [docs/skills.md](docs/skills.md).
-* Agents: after changing `agents/*.md`, regenerate the Antigravity and Codex copies (or re-run `./bootstrap.sh`):
+* Agents: run `./bootstrap.sh` to refresh all three clients. For just the generated Antigravity and Codex files, run:
 
   ```bash
   ./scripts/sync-gemini-agents.sh
