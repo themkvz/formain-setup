@@ -1,6 +1,6 @@
 # Skills
 
-Shared skills live in `skills/<name>/SKILL.md`. `bootstrap.sh` links each one as `x-<name>` into `~/.claude/skills/`, `~/.gemini/config/skills/`, and `~/.agents/skills/`.
+Shared skills live in `skills/<name>/SKILL.md`. `bootstrap.sh` links each one as `x-<name>` into `~/.claude/skills/` and `~/.agents/skills/`. Antigravity gets a full copy in `~/.gemini/config/skills/x-<name>/` so its file reader can access the skill and references. After upgrading, run `/skills reload` in an existing Antigravity session.
 
 Examples below use slash commands. **User-invoked only** describes the policy for Claude Code and Codex.
 

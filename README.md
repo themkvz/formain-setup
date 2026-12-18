@@ -2,7 +2,7 @@
 
 A unified configuration system for AI coding agents, shared skills, and development workflows.
 
-Write your agent instructions, skills, and subagents once in this repository, and link them into Claude Code, Codex CLI, and Google Antigravity CLI (`agy`, Gemini).
+Write your agent instructions, skills, and subagents once in this repository, and install them in Claude Code, Codex CLI, and Google Antigravity CLI (`agy`, Gemini).
 
 **Who it's for:** developers who use more than one AI coding agent and want the same baseline behavior in all of them without copying files between tool folders.
 
@@ -50,18 +50,19 @@ flowchart LR
   C -- symlink --> CX["~/.codex/AGENTS.md"]
   C -- symlink --> GM["~/.gemini/GEMINI.md"]
 
-  C -- "symlink as x-*" --> SK["~/.claude/skills/<br/>~/.gemini/config/skills/<br/>~/.agents/skills/"]
+  C -- "symlink as x-*" --> SK["~/.claude/skills/<br/>~/.agents/skills/"]
+  S -- "copy as x-*" --> GS["~/.gemini/config/skills/"]
 
   C -- symlink --> AG["~/.claude/agents/"]
   A -- "sync-gemini-agents.sh" --> GA["~/.gemini/config/agents/*/agent.md"]
   A -- "sync-codex-agents.sh" --> CT["~/.codex/agents/*.toml"]
 ```
 
-This repository is the source of truth. `bootstrap.sh` compiles `GLOBAL.md`, winning skills, agents, docs, and helper scripts into `~/.config/formain-setup/` and symlinks tool folders to it. Moving or deleting the Git clone never breaks your setup. Re-run `./bootstrap.sh` after editing files in the repository.
+This repository is the source of truth. `bootstrap.sh` compiles `GLOBAL.md`, winning skills, agents, docs, and helper scripts into `~/.config/formain-setup/` and installs client links and copies. Moving or deleting the Git clone never breaks your setup. Re-run `./bootstrap.sh` after editing files in the repository.
 
 ### Notable decisions
 
-* **Compile once, link everywhere.** `bootstrap.sh` compiles `GLOBAL.md`, winning skills, agents, docs, and helper scripts into `~/.config/formain-setup/` and symlinks tool folders to it, so moving or deleting the Git clone never breaks your setup. Re-run `./bootstrap.sh` after editing the repository. Antigravity and Codex agents are still generated into each tool's folder.
+* **Antigravity gets local skill copies.** Antigravity can deny reads when a symlink resolves into `~/.config`. Bootstrap replaces its managed skill links with full directories under `~/.gemini/config/skills/`, including references. Claude Code and Codex keep their symlinks.
 * **Antigravity and Codex agents are generated.** Antigravity expects native tool names in a YAML list and rejects Claude model tiers, so `scripts/sync-gemini-agents.sh` writes `~/.gemini/config/agents/<name>/agent.md`. Codex needs TOML, so `scripts/sync-codex-agents.sh` turns the description, body, and `codex-*` frontmatter keys of each `agents/*.md` into `~/.codex/agents/<name>.toml`. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) inherit the parent session’s sandbox and approvals. Start a read-only session when review work must stay read-only.
 * **Small global context.** `GLOBAL.md` only holds behavior useful in nearly every session: scope, evidence-first investigation, minimal changes, verification, safety, and concise communication. Framework and project knowledge lives in skills or in each project.
 * **Skills load on demand.** Most skills require explicit invocation in Claude Code and Codex. See [skill discovery and invocation](docs/skills.md) for client differences.
@@ -127,8 +128,8 @@ A healthy setup ends with `Failures: 0`. Review warnings even when the checks pa
 What bootstrap does with files that already exist:
 
 * **An existing `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or agent file** is moved to `<file>.backup` (or `<file>.backup.<timestamp>` if a backup exists) before the link is created.
-* **An existing skill folder that is not a symlink** is left alone and reported as `Skip existing non-symlink`.
-* **Existing symlinks** are replaced.
+* **Unmanaged skill directories** are left alone. Bootstrap refreshes marked Antigravity copies from the winning source. Keep edits in `skills/` or `skills.local/`.
+* **Existing symlinks** are replaced except for unrelated Antigravity skill links.
 * **Dangling symlinks and marked generated agent files** whose source was removed are pruned; foreign links and unmarked files are left alone.
 
 Bootstrap doesn't touch tool permissions, credentials, authentication, or other local-only settings.
@@ -147,7 +148,7 @@ Apply:
 ./scripts/uninstall.sh
 ```
 
-It removes only symlinks managed by this setup, the compiled `~/.config/formain-setup/` directory, and generated agent files that carry the sync marker. Each removed item is replaced by its `<file>.backup` original, if one exists. Foreign links and unmarked files are never touched, and the repository clone is not deleted. Timestamped `<file>.backup.<timestamp>` files are left in place and listed at the end for manual review. Both `~/.config/formain-setup/scripts/doctor.sh` and `~/.config/formain-setup/scripts/uninstall.sh` work standalone even without the Git clone.
+It removes only symlinks managed by this setup, marked Antigravity skill copies, the compiled `~/.config/formain-setup/` directory, and generated agent files that carry the sync marker. Each removed item is replaced by its `<file>.backup` original, if one exists. Foreign links and unmarked files are never touched, and the repository clone is not deleted. Timestamped `<file>.backup.<timestamp>` files are left in place and listed at the end for manual review. Both `~/.config/formain-setup/scripts/doctor.sh` and `~/.config/formain-setup/scripts/uninstall.sh` work standalone even without the Git clone.
 
 Rollback: run `uninstall.sh` to remove the links, then run `bootstrap.sh` again to reinstall.
 

@@ -36,7 +36,11 @@ for file in "${GLOBAL_CONTEXT_TARGETS[@]}" "${LEGACY_GLOBAL_CONTEXT_TARGETS[@]}"
 done
 
 echo
-echo "==> Shared links"
+echo "==> Shared links and Antigravity skills"
+
+for skill in "$GEMINI_SKILL_DIR"/x-*; do
+  if is_gemini_skill "$skill" || owned_link "$skill"; then remove_item "$skill"; fi
+done
 
 for dir in "${SKILL_LINK_DIRS[@]}" "$CLAUDE_AGENT_DIR" "${LEGACY_SKILL_LINK_DIRS[@]}"; do
   for link in "$dir"/*; do
@@ -79,6 +83,7 @@ fi
 
 for dir in \
   "${SKILL_LINK_DIRS[@]}" \
+  "$GEMINI_SKILL_DIR" \
   "$CLAUDE_AGENT_DIR" \
   "$GEMINI_AGENT_DIR" \
   "$CODEX_AGENT_DIR" \

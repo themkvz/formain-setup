@@ -176,6 +176,15 @@ check_skill() {
     fi
   fi
 
+  local target="$GEMINI_SKILL_DIR/x-$name"
+  if [[ -L "$target" || -L "$target/SKILL.md" || ! -f "$target/SKILL.md" ]]; then
+    fail "Antigravity needs a local skill copy: $target (run bootstrap.sh)"
+  elif ! is_gemini_skill "$target"; then
+    warn "Unmanaged Antigravity skill: $target"
+  elif ! diff -rq -x .formain-managed "$INSTALL_DIR/skills/$name" "$target" >/dev/null 2>&1; then
+    warn "Antigravity skill out of date: $name (run bootstrap.sh)"
+  fi
+
   for skill_link_dir in "${SKILL_LINK_DIRS[@]}"; do
     check_link "$skill_link_dir/x-$name" "$INSTALL_DIR/skills/$name"
   done
@@ -187,6 +196,12 @@ done < <(skill_sources)
 
 for skill_link_dir in "${SKILL_LINK_DIRS[@]}"; do
   check_dangling "$skill_link_dir"
+done
+
+for target in "$GEMINI_SKILL_DIR"/x-*; do
+  is_gemini_skill "$target" || owned_link "$target" || continue
+  skill_source "${target##*/x-}" >/dev/null && continue
+  fail "Orphan Antigravity skill: $target (run bootstrap.sh)"
 done
 
 section "Shared agents"

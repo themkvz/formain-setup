@@ -30,6 +30,12 @@ assert_link() {
   [[ "$(readlink "$target")" == "$expected" ]] || die "$target does not point to $expected"
 }
 
+assert_gemini_skill() {
+  local target="$1" expected="$2"
+  [[ -d "$target" && ! -L "$target" && -f "$target/.formain-managed" ]] || die "Not a managed Gemini skill: $target"
+  diff -rq -x .formain-managed "$expected" "$target" >/dev/null || die "Gemini skill differs: $target"
+}
+
 assert_managed_install() {
   local dir="$1"
 
@@ -47,7 +53,10 @@ pass "dry run wrote nothing"
 echo "==> Bootstrap creates links and keeps a backup"
 
 chmod -x "$TEST_HOME/.ai/scripts/sync-gemini-agents.sh" "$TEST_HOME/.ai/scripts/sync-codex-agents.sh"
-mkdir -p "$TEST_HOME/.codex/agents" "$TEST_HOME/.gemini/config/agents/builder"
+mkdir -p "$TEST_HOME/.codex/agents" "$TEST_HOME/.gemini/config/agents/builder" "$TEST_HOME/.gemini/config/skills"
+ln -s "$INSTALL_DIR/skills/handoff" "$TEST_HOME/.gemini/config/skills/x-handoff"
+mkdir -p "$TEST_HOME/.gemini/config/skills/x-foreign"
+echo keep > "$TEST_HOME/.gemini/config/skills/x-foreign/SKILL.md"
 echo "old instructions" > "$TEST_HOME/.codex/AGENTS.md"
 echo "custom gemini builder" > "$TEST_HOME/.gemini/config/agents/builder/agent.md"
 echo "custom codex builder" > "$TEST_HOME/.codex/agents/builder.toml"
@@ -74,11 +83,14 @@ pass "Playwright CLI config written"
 for skill in "$TEST_HOME"/.ai/skills/*/; do
   name="$(basename "$skill")"
   [[ -d "$INSTALL_DIR/skills/$name" ]] || die "Missing compiled skill: $name"
-  for dir in .claude/skills .gemini/config/skills .agents/skills; do
+  for dir in .claude/skills .agents/skills; do
     assert_link "$TEST_HOME/$dir/x-$name" "$INSTALL_DIR/skills/$name"
   done
+  assert_gemini_skill "$TEST_HOME/.gemini/config/skills/x-$name" "$INSTALL_DIR/skills/$name"
 done
-pass "skill links"
+[[ -f "$TEST_HOME/.gemini/config/skills/x-playwright-cli/references/session-management.md" ]] || die "Gemini skill references missing"
+[[ "$(cat "$TEST_HOME/.gemini/config/skills/x-foreign/SKILL.md")" == keep ]] || die "Foreign Gemini skill changed"
+pass "skill links and Gemini copies"
 
 for agent in "$TEST_HOME"/.ai/agents/*.md; do
   name="$(basename "$agent")"
@@ -96,6 +108,9 @@ pass "agent links, Gemini agents, and Codex agents synced even without initial +
 echo "==> Bootstrap is safe to run twice"
 
 pw_before="$(cat "$pw_config")"
+before="$(find "$TEST_HOME/.gemini/config/skills" -type f -exec cksum {} \; | sort)"
+env HOME="$TEST_HOME" DRY_RUN=1 "$TEST_HOME/.ai/bootstrap.sh" >/dev/null
+[[ "$before" == "$(find "$TEST_HOME/.gemini/config/skills" -type f -exec cksum {} \; | sort)" ]] || die "Dry run changed Gemini skills"
 env HOME="$TEST_HOME" "$TEST_HOME/.ai/bootstrap.sh" >/dev/null
 assert_managed_install "$INSTALL_DIR"
 assert_link "$TEST_HOME/.claude/CLAUDE.md" "$INSTALL_DIR/GLOBAL.md"
@@ -200,6 +215,15 @@ env HOME="$TEST_HOME" PATH="/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > 
 grep -q '^Failures: 0$' "$TEST_HOME/doctor.log" || die "doctor.sh reported failures"
 pass "doctor"
 
+rm -rf "$TEST_HOME/.gemini/config/skills/x-handoff"
+ln -s "$INSTALL_DIR/skills/handoff" "$TEST_HOME/.gemini/config/skills/x-handoff"
+if env HOME="$TEST_HOME" PATH="/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-legacy-skill.log"; then
+  die "doctor.sh accepted old Gemini skill symlink"
+fi
+env HOME="$TEST_HOME" "$TEST_HOME/.ai/bootstrap.sh" >/dev/null
+assert_gemini_skill "$TEST_HOME/.gemini/config/skills/x-handoff" "$INSTALL_DIR/skills/handoff"
+pass "doctor rejects and bootstrap migrates old Gemini skill link"
+
 echo "==> Doctor reports overrides and unavailable tools accurately"
 
 printf ' \n\t\n' > "$TEST_HOME/.codex/AGENTS.override.md"
@@ -301,10 +325,12 @@ EOF
 env HOME="$TEST_HOME" "$TEST_HOME/.ai/bootstrap.sh" >/dev/null
 env HOME="$TEST_HOME" "$TEST_HOME/.ai/bootstrap.sh" >/dev/null
 
-for dir in .claude/skills .gemini/config/skills .agents/skills; do
+for dir in .claude/skills .agents/skills; do
   assert_link "$TEST_HOME/$dir/x-local-only" "$INSTALL_DIR/skills/local-only"
   assert_link "$TEST_HOME/$dir/x-ask-skill" "$INSTALL_DIR/skills/ask-skill"
 done
+assert_gemini_skill "$TEST_HOME/.gemini/config/skills/x-local-only" "$INSTALL_DIR/skills/local-only"
+assert_gemini_skill "$TEST_HOME/.gemini/config/skills/x-ask-skill" "$INSTALL_DIR/skills/ask-skill"
 grep -q 'Local override skill for testing' "$INSTALL_DIR/skills/ask-skill/SKILL.md" ||
   die "Compiled ask-skill not overridden by skills.local"
 assert_link "$TEST_HOME/.claude/agents/local-agent.md" "$INSTALL_DIR/agents/local-agent.md"
@@ -331,10 +357,12 @@ pass "local overlays compiled, linked, synced, not pruned, and pass doctor"
 rm -rf "$TEST_HOME/.ai/skills.local" "$TEST_HOME/.ai/agents.local"
 env HOME="$TEST_HOME" "$TEST_HOME/.ai/bootstrap.sh" >/dev/null
 
-for dir in .claude/skills .gemini/config/skills .agents/skills; do
+for dir in .claude/skills .agents/skills; do
   [[ ! -L "$TEST_HOME/$dir/x-local-only" ]] || die "Removed local skill not pruned from $dir"
   assert_link "$TEST_HOME/$dir/x-ask-skill" "$INSTALL_DIR/skills/ask-skill"
 done
+[[ ! -e "$TEST_HOME/.gemini/config/skills/x-local-only" ]] || die "Removed Gemini skill not pruned"
+assert_gemini_skill "$TEST_HOME/.gemini/config/skills/x-ask-skill" "$INSTALL_DIR/skills/ask-skill"
 [[ ! -d "$INSTALL_DIR/skills/local-only" ]] || die "Removed compiled local skill not pruned"
 if grep -q 'Local override skill for testing' "$INSTALL_DIR/skills/ask-skill/SKILL.md"; then
   die "Compiled ask-skill was not restored to base after skills.local removal"
@@ -373,6 +401,8 @@ for dir in .claude/skills .claude/agents .gemini/config/skills .agents/skills .a
 done
 [[ ! -L "$INSTALL_DIR" && ! -e "$INSTALL_DIR" ]] ||
   die "Compiled setup remains"
+[[ ! -e "$TEST_HOME/.gemini/config/skills/x-handoff" ]] || die "Managed Gemini skill remains"
+[[ "$(cat "$TEST_HOME/.gemini/config/skills/x-foreign/SKILL.md")" == keep ]] || die "Foreign Gemini skill removed"
 for file in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md .copilot/copilot-instructions.md; do
   [[ ! -L "$TEST_HOME/$file" ]] || die "Link remains: $TEST_HOME/$file"
 done
@@ -441,6 +471,7 @@ grep -q '^Failures: 0$' "$TEST_HOME/doctor-standalone.log" || die "standalone do
 env HOME="$CLONE_HOME" "$CLONE_HOME/.config/formain-setup/scripts/uninstall.sh" >/dev/null
 [[ ! -L "$CLONE_HOME/.config/formain-setup" && ! -e "$CLONE_HOME/.config/formain-setup" ]] ||
   die "Compiled setup remained after standalone uninstall"
+[[ ! -e "$CLONE_HOME/.gemini/config/skills/x-unslop" ]] || die "Gemini skill remained after standalone uninstall"
 for file in .claude/CLAUDE.md .codex/AGENTS.md .gemini/GEMINI.md; do
   [[ ! -L "$CLONE_HOME/$file" ]] || die "Global link remained after standalone uninstall: $file"
 done

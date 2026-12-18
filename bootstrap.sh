@@ -60,6 +60,32 @@ link_dir() {
   echo "Linked: $target -> $link_source"
 }
 
+# Antigravity blocks skill reads through links into ~/.config.
+copy_gemini_skill() {
+  local source="$2" target="$GEMINI_SKILL_DIR/x-$1"
+  if [[ -e "$source/.formain-managed" || -L "$source/.formain-managed" ]]; then
+    echo "Reserved Antigravity skill marker in $source" >&2
+    exit 1
+  fi
+
+  if owned_link "$target"; then
+    run rm "$target"
+  elif is_gemini_skill "$target"; then
+    if [[ ! -L "$target/SKILL.md" ]] && diff -rq -x .formain-managed "$source" "$target" >/dev/null 2>&1; then
+      return
+    fi
+    run rm -rf "$target"
+  elif [[ -e "$target" || -L "$target" ]]; then
+    echo "Skip unmanaged Antigravity skill: $target"
+    return
+  fi
+
+  run cp -RH "$source" "$target"
+  if [[ "$DRY_RUN" != 1 ]]; then
+    printf '%s\n' "$GEMINI_SKILL_MARKER" > "$target/.formain-managed"
+  fi
+}
+
 prune_dangling() {
   local dir="$1"
   local link target name
@@ -161,10 +187,12 @@ done
 
 echo
 echo "==> Shared skills"
+run mkdir -p "$GEMINI_SKILL_DIR"
 
 while IFS= read -r skill; do
   name="$(basename "$skill")"
 
+  copy_gemini_skill "$name" "$skill"
   for skill_link_dir in "${SKILL_LINK_DIRS[@]}"; do
     link_dir "$skill" "$INSTALL_DIR/skills/$name" "$skill_link_dir/x-$name"
   done
@@ -175,6 +203,12 @@ for skill_link_dir in "${SKILL_LINK_DIRS[@]}"; do
 done
 
 echo
+for target in "$GEMINI_SKILL_DIR"/x-*; do
+  is_gemini_skill "$target" || owned_link "$target" || continue
+  skill_source "${target##*/x-}" >/dev/null && continue
+  run rm -rf "$target"
+done
+
 echo "==> Shared agents"
 
 while IFS= read -r agent; do
