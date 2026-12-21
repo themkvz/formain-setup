@@ -10,6 +10,7 @@ allowed-tools: Bash(playwright-cli:*) Bash(npx playwright:*)
 
 Everything below this section is the upstream skill from `@playwright/cli`; keep it unchanged so it can be re-synced. These rules come from real sessions and win over it.
 
+- For `browser-autopilot`, follow its session rules instead of the QA defaults below. Use headed mode and a dedicated persistent profile per site, environment and authorized account. Reuse the same session across tasks and leave it open unless asked to close it. The test-account restriction applies to QA.
 - Open a browser only when the task needs one. If the user says to skip the browser, skip it.
 - Run `playwright-cli list` first. Reuse only a matching session for this task, environment and test account. Use headless for ordinary checks. Close only sessions you opened and detach from browsers you attached to. Never use `close-all` or `kill-all`.
 - Write `playwright-cli` in full in every command. Do not put it in a shell variable (`P=playwright-cli; $P open`): zsh does not word-split it, so the call fails with `command not found`.

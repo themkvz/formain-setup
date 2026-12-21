@@ -75,6 +75,7 @@ Current picks:
 
 | Agents | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
+| `browser-autopilot` | `haiku` / low | `gpt-6.1-terra` / low | `flash_lite` |
 | `builder`, `project-manager`, `qa-assistant` | `haiku` / high | `gpt-6.1-terra` / high | `flash` |
 | `debugger`, `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
 

@@ -69,7 +69,7 @@ Start with the smallest check that can prove the requested behavior. Handle smal
 
 Run independent work in parallel when useful. Reuse agents and prior results while the relevant code and environment are unchanged. Recheck affected behavior after edits.
 
-For named custom agents (`builder`, `debugger`, `project-manager`, `qa-assistant`, `security-reviewer`, `verifier`), omit `model` and `effort` so each agent's own config applies; override only when the user asks. For generic or built-in subagents, pick the cheapest available tier for bounded mechanical work and the default/strong tier for planning, research, debugging, review, and verification; override only when the user asks.
+For named custom agents (`browser-autopilot`, `builder`, `debugger`, `project-manager`, `qa-assistant`, `security-reviewer`, `verifier`), omit `model` and `effort` so each agent's own config applies; override only when the user asks. For generic or built-in subagents, pick the cheapest available tier for bounded mechanical work and the default/strong tier for planning, research, debugging, review, and verification; override only when the user asks.
 
 Use these roles when they fit:
 
@@ -77,6 +77,7 @@ Use these roles when they fit:
 - Read-only research subagent: survey code or docs.
 - `debugger`: investigate a failure with an unknown cause.
 - `verifier`: check runtime behavior or cover untested edge cases.
+- `browser-autopilot`: operate sites, fill forms and read dashboards. Keep its headed sessions open for reuse across tasks.
 - `qa-assistant`: check UI behavior or issue acceptance criteria.
 - `security-reviewer`: review changes to trust boundaries, such as permissions, inputs or secrets.
 - `project-manager`: compare tracker issues with code and history.
