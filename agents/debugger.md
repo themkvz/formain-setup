@@ -4,8 +4,8 @@ description: Investigates bugs, errors, failing tests, and unexpected behavior. 
 tools: Read, Glob, Grep, Bash, Skill
 model: opus
 effort: medium
-codex-model: gpt-6.2-sol
-codex-effort: high
+codex-model: gpt-6.3-astra
+codex-effort: medium
 gemini-model: inherit
 ---
 

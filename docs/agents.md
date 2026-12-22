@@ -77,6 +77,7 @@ Current picks:
 | --- | --- | --- | --- |
 | `browser-autopilot` | `haiku` / low | `gpt-6.1-terra` / low | `flash_lite` |
 | `builder`, `project-manager`, `qa-assistant` | `haiku` / high | `gpt-6.1-terra` / high | `flash` |
-| `debugger`, `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
+| `debugger` | `opus` / medium | `gpt-6.3-astra` / medium | `inherit` |
+| `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
 
 [Antigravity subagents](https://antigravity.google/docs/subagents/) select a tier. Use `inherit` to follow the session model, or `flash` or `pro` to request a tier. The generator also accepts `flash_lite`, validated with `agy` 1.5.32. Session flags such as `--model` and `--effort` apply to the CLI session.
