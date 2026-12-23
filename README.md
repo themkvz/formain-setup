@@ -213,6 +213,18 @@ Issues and pull requests are welcome. Keep changes small and in line with the de
 * Run the checks under [Testing](#testing).
 * Never commit credentials, tokens, `.env` values, or machine-specific paths.
 
+## Credits
+
+This setup is inspired by the work of:
+
+* [Poteto](https://github.com/poteto), author of [pstack](https://github.com/cursor/plugins/tree/main/pstack). `x-unslop` follows its `unslop` rules.
+* [Matt Pocock](https://github.com/mattpocock)
+* [Thariq Shihipar](https://github.com/ThariqS)
+* [Boris Cherny](https://github.com/bcherny)
+* [Andrej Karpathy](https://github.com/karpathy)
+* [Andras Bacsai](https://github.com/andrasbacsai)
+* [Refactoring.Guru](https://refactoring.guru/design-patterns), whose pattern catalog `x-design-patterns` uses.
+
 ## License
 
 [MIT](LICENSE), except `skills/playwright-cli/`, which is copied from `@playwright/cli` and keeps its [Apache-2.0](skills/playwright-cli/LICENSE) license.
