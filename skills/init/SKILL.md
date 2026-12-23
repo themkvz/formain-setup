@@ -1,6 +1,6 @@
 ---
 name: x-init
-description: "Generate or refresh a project docs/ handoff set for agents and humans (overview, architecture, features, development, UI conventions, lessons), then link it from a minimal AGENTS.md (with CLAUDE.md symlink) and the root README. Replaces built-in /init."
+description: "Generate or refresh a project docs/ handoff set for agents and humans (overview, architecture, features, development, threat model, UI conventions, lessons), then link it from a minimal AGENTS.md (with CLAUDE.md symlink) and the root README. Replaces built-in /init."
 argument-hint: "[path or rules, optional]"
 disable-model-invocation: true
 effort: high
@@ -36,8 +36,15 @@ Target folder is `docs/` in the target root. Create only the files that have rea
 | `ARCHITECTURE.md` | Composition of backend and frontend, request, data, and auth flow, persistence, external services, boundaries (who may import or call what), generated code, and key shared modules. | Repo has more than a trivial script |
 | `FEATURES.md` | Behavior per product area: what the user can do, states, permissions, edge cases, and known gaps. Split into `docs/features/<area>.md` with an index section when it passes ~400 lines. | App with user-facing features |
 | `DEVELOPMENT.md` | Requirements, setup, env vars (names only, never values), dev, build, and test commands, the verification gate, test layout, DB and migration workflow, and release or deploy steps. | Always |
+| `THREAT_MODEL.md` | Assets to protect, who can reach the system and with what role, trust boundaries and untrusted inputs, invariants every change must keep (for example, "every query filters by tenant"), accepted risks with the reason, and what is out of scope. | Repo has auth, sensitive data, payments, or untrusted input that reaches a server or shell |
 | `UI_CONVENTIONS.md` | Design system and tokens, layout and component rules, forms, motion, accessibility, and copy or locale rules. | Repo has a UI |
 | `lessons.md` | Dated project-specific traps and corrections, grouped by topic: `- <rule> (<why or incident>, YYYY-MM-DD)`. Seed it with traps found during init. | Always |
+
+Threat model rules:
+
+- Keep the name `THREAT_MODEL.md`. GitHub shows `docs/SECURITY.md` as the public vulnerability reporting policy. Link an existing `SECURITY.md` and never replace it.
+- List a risk as accepted only when the user confirms it. Otherwise mark it `TODO(verify)`.
+- Never write an unfixed vulnerability into the doc. Report it to the user in chat.
 
 ## Process
 
@@ -47,7 +54,7 @@ Target folder is `docs/` in the target root. Create only the files that have rea
    - **Keep and link:** an active guide or a product, business, or spec doc (any language). List it in `docs/README.md` under `## Other docs`. Never overwrite or rename it.
    - **Skip:** historical plans, audits, changelogs, and dated reports. Do not link them, and do not delete them.
 3. **Study the repo.** Read manifests and task runners (`package.json`, `Makefile`, `justfile`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `docker-compose*`, CI workflows, hooks such as `.husky/` or `lefthook.yml`), env examples, entry points, routing, data and API layers, auth, migrations, tests, and local skills (`.agents/skills/`, `.claude/skills/`). Trace one real request or user flow end to end. Collect traps for `lessons.md`: generated files not to edit, commands that wipe data, ports, required wrappers, and backend-specific SQL.
-4. **Ask once for human-only facts.** Unless the arguments already give them, ask one short question for facts the repo does not show: product purpose and users if unclear, environment quirks (OS, WSL, Docker, VPN), off-limits commands or services, team conventions, and known traps. Tell the user they can reply `none`.
+4. **Ask once for human-only facts.** Unless the arguments already give them, ask one short question for facts the repo does not show: product purpose and users if unclear, environment quirks (OS, WSL, Docker, VPN), off-limits commands or services, team conventions, known traps, and, when a threat model applies, who the realistic attackers are and which risks are accepted. Tell the user they can reply `none`.
 5. **Plan `AGENTS.md`.**
    - **No context file:** draft a minimal `AGENTS.md` with the shape below.
    - **Existing `AGENTS.md`:** add only the `## Docs` block if it is missing. When a section duplicates a new doc (architecture, folder trees, feature descriptions), propose moving it into that doc and leaving the pointer. Full trimming stays with `/x-init-cleanup`.

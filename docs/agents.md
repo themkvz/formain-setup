@@ -23,7 +23,7 @@ Investigates failures and traces symptoms to root cause before recommending smal
 
 ## Security Reviewer
 
-Reviews changed attack surface for concrete security vulnerabilities and trust-boundary problems.
+Reviews changed attack surface for concrete security vulnerabilities and trust-boundary problems. Uses the project's `docs/THREAT_MODEL.md`, when present, for scope, invariants and accepted risks.
 
 ## Builder
 

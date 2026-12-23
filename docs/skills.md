@@ -256,7 +256,7 @@ User-invoked only. Generates a design system documentation board (sections DS-00
 
 ## `x-init`
 
-User-invoked only. Generates or refreshes a `docs/` handoff set for agents and humans (inspired by [orbit's `.ai/`](https://github.com/coollabsio/orbit/tree/main/.ai)): `README.md` index, `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `FEATURES.md`, `DEVELOPMENT.md`, `UI_CONVENTIONS.md` (UI repos), and `lessons.md`. Keeps and links existing docs instead of overwriting them. Writes a minimal root `AGENTS.md` (with a `CLAUDE.md -> AGENTS.md` symlink) that points to `docs/README.md` and asks agents to log dated lessons, and adds a `## Docs` link to the root `README.md`. Verifies every claim against the code and waits for `OK` before writing files.
+User-invoked only. Generates or refreshes a `docs/` handoff set for agents and humans (inspired by [orbit's `.ai/`](https://github.com/coollabsio/orbit/tree/main/.ai)): `README.md` index, `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `FEATURES.md`, `DEVELOPMENT.md`, `THREAT_MODEL.md` (repos with auth, sensitive data, payments, or untrusted input), `UI_CONVENTIONS.md` (UI repos), and `lessons.md`. Keeps and links existing docs instead of overwriting them. Writes a minimal root `AGENTS.md` (with a `CLAUDE.md -> AGENTS.md` symlink) that points to `docs/README.md` and asks agents to log dated lessons, and adds a `## Docs` link to the root `README.md`. Verifies every claim against the code and waits for `OK` before writing files.
 
 ```text
 /x-init
