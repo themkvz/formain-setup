@@ -238,7 +238,9 @@ User-invoked only. Re-explains the last message as a smart caveman: short line, 
 
 ## `x-ask-skill`
 
-User-invoked only. Reads the current session and recommends the best-fitting skill: shared `x-*` skills first (including manual-only ones the agent cannot see), other installed skills only when they fit better. Returns the pick, the exact command with arguments filled from context, at most one alternative, or "no skill needed". Never runs the pick without a yes. Pass a short problem to steer it.
+Triggers on its own, or run it directly. Reads the current session and recommends the best-fitting skill: shared `x-*` skills first (including manual-only ones the agent cannot see), other installed skills only when they fit better. Returns the pick, the exact command with arguments filled from context, at most one alternative, or "no skill needed". Never runs the pick without a yes. Pass a short problem to steer it.
+
+When it triggers on its own, it adds at most one `Tip:` line with the command, does not interrupt the task, and does not repeat a suggestion in the same session. When you add a manual-only skill, add its situation to the `x-ask-skill` description, or the agent will not know when to suggest it.
 
 ```text
 /x-ask-skill

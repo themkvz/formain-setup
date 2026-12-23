@@ -1,19 +1,29 @@
 ---
 name: x-ask-skill
-description: "Not sure which skill fits? Read the current session, match it against the shared x-* skills (and other installed skills if they fit better), and recommend one with the exact command to run it."
+description: >-
+  Recommend the installed skill that fits the current situation, including manual-only x-* skills
+  the agent cannot see. Use automatically, once per situation, when the user starts or reaches a
+  stage a dedicated skill may cover and has not named one: setting up or trimming agent docs,
+  designing auth or an API client, creating or commenting on tracker issues, cleaning up AI-sounding
+  text, reviewing a finished change, preparing a launch, restructuring a messy codebase, building a
+  design system, pausing or resuming work, or not understanding the last answer. Also use when the
+  user asks which skill to use. Skip small direct tasks and work a loaded skill already covers.
 argument-hint: "[problem, optional]"
-disable-model-invocation: true
 allowed-tools: Bash(head -n 20 ~/.agents/skills/x-*/SKILL.md) Read(~/.agents/skills/x-*/**) Read(~/.config/formain-setup/docs/skills.md)
-effort: low
 ---
 
 # Ask Skill
 
 Pick the skill that best fits what the user is doing right now. Recommend only; never run the picked skill until the user says yes.
 
+Two modes:
+
+- **Asked:** the user ran this skill or asked which skill to use. Follow every step and answer in the full shape.
+- **Automatic:** you loaded it without being asked about skills. Do the user's task as usual and add at most one suggestion line. Never pause the task, ask a question, or mention that you checked.
+
 ## 1. Understand the situation
 
-The input is the session, not a task name. Read the recent conversation: what was asked, what was done, what files and tools are involved, where the work stands (planning, building, debugging, reviewing, shipping, reporting). If the user typed text after the command, treat it as the problem they want solved and weigh it over older history. With an empty session and no text, ask one short question about what they are trying to do.
+The input is the session, not a task name. Read the recent conversation: what was asked, what was done, what files and tools are involved, where the work stands (planning, building, debugging, reviewing, shipping, reporting). If the user typed text after the command, treat it as the problem they want solved and weigh it over older history. In asked mode with an empty session and no text, ask one short question about what they are trying to do.
 
 ## 2. Collect the skills
 
@@ -37,7 +47,22 @@ Match on what the skill does against where the work stands, not on shared keywor
 
 ## 4. Answer
 
-Use `$x-<name>` in Codex and `/x-<name>` in Claude Code or Antigravity. Preserve the native invocation for other installed skills. Use this shape:
+Use `$x-<name>` in Codex and `/x-<name>` in Claude Code or Antigravity. Preserve the native invocation for other installed skills.
+
+### Automatic mode
+
+End the reply to the user's task with one line:
+
+```markdown
+**Tip:** `<client command> <arguments filled from context>`: <why it helps now>
+```
+
+- If the skill would replace the work itself, not follow it, put the line before you start, then continue without waiting.
+- Say nothing when no skill clearly fits, when the skill triggers on its own (load it instead), or when you already suggested it or the user ignored or declined it in this session.
+
+### Asked mode
+
+Use this shape:
 
 ```markdown
 **Pick:** `x-<name>`: <one line why it fits this session>
