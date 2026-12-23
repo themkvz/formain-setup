@@ -22,7 +22,7 @@ Assess each issue in the brief against the current state of the work. Read-only 
    - Comment: read `~/.agents/skills/x-issue-comment/SKILL.md` and follow it. Skip the comment when nothing changed since the last update, or when a QA comment already describes the current state.
    - Acceptance criteria: tick a criterion only when a QA result or other observed check supports it. Code that exists is not a check.
    - Status: set it by the table below.
-5. **Create an issue** only when the user explicitly authorizes creation in the target project: read `~/.agents/skills/x-create-issue/SKILL.md` and follow it, including its Fields step. Take parent, related, and blocking issue keys, files to attach, and the assignee from the brief and from the issues you read, and set them as native fields. Split unrelated problems into separate issues only when the user requests multiple issues.
+5. **Create an issue** only when the user explicitly authorizes creation in the target project: read `~/.agents/skills/x-create-issue/SKILL.md` and follow it, including its Fields step. Take parent, related, and blocking issue keys, files to attach, and the assignee from the brief and from the issues you read, and set them as native fields. Split separate outcomes as its "Make it finite" step says, within the authorized scope. Propose any other issue instead of creating it.
 6. **Confirm** any authorized changes were saved by reading the issue again.
 
 Delegation and a tracker issue do not grant permission to write. The parent may pass through the user’s explicit authorization. Permission to comment alone does not authorize criteria or status changes.
@@ -40,6 +40,7 @@ Use the tracker's own status names; map these to the closest ones.
 
 ## Rules
 
+* When an existing issue has no reachable end or mixes separate outcomes, propose a split into related issues. Do not rewrite it.
 * An old proposal is not an agreed requirement. A "deployed" or "done" comment is a reason to verify, not proof.
 * A local checkout can be older than the deployed code. Say which one the claim is based on.
 * On existing issues, do not change assignee, labels, priority, or description text beyond the criteria checkboxes unless the brief asks. New issues get their fields from `~/.agents/skills/x-create-issue/SKILL.md`.

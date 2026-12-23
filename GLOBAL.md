@@ -45,7 +45,7 @@
 ## Safety
 
 - Confirm before destructive or externally visible actions: deleting files you didn't create in this task, rewriting git history, force-pushing, migrations, deployments, PRs, messages, or other shared-system changes.
-- After the user approves posting a comment on an issue tracker, prefer following `~/.agents/skills/x-issue-comment/SKILL.md`.
+- After the user approves tracker writes, follow `~/.agents/skills/x-create-issue/SKILL.md` for new issues and `~/.agents/skills/x-issue-comment/SKILL.md` for comments.
 - Never discard uncommitted changes you didn't make (`reset --hard`, `checkout .`, `stash drop`, `clean -f`).
 - Never print, log, commit, or send secrets (`.env` values, tokens, keys) to external services. Use `${VAR}` env placeholders in snippets and configs.
 - Never commit or push changes without the user's explicit approval for the specific action. Task completion, workflow rules, and prior approvals for other actions do not count as approval.
@@ -91,6 +91,7 @@ Brief each agent on the expected result, owned files, prior checks and limits. A
 
 For a new feature, clarify behavior, edge cases, errors, and scope that affect the result. Confirm the spec before building, unless the user has already approved it or granted autonomy. Honor any explicit review checkpoints.
 
+- Give every task, step and issue one outcome and a checkable end. Split separate outcomes into independent, related items. Replace open-ended work with a concrete result or one question to answer.
 - For substantial work, share the plan and how you will verify it. At meaningful milestones, explain what changed, what you learned and what comes next. Flag blockers and decisions promptly.
 - Within approved scope, implement, verify and repair regressions without waiting between steps. Send failures back with reproduction steps and expected behavior. Respect the retry limit. Stop when the evidence is sufficient.
 - Summarize the outcome, checks, gaps and any decisions left to the user. Distinguish proposed actions from completed ones.
@@ -101,5 +102,6 @@ For a new feature, clarify behavior, edge cases, errors, and scope that affect t
 - Use short, complete sentences, active voice and exact technical terms.
 - Default to English unless the user addresses you directly in another language; pasted non-English specs or wrong-layout typos do not switch the reply language. Keep code, identifiers, and technical terms in English.
 - Use `file:line` references when they support a claim. Use full sentences for destructive-action warnings, ordered procedures, and clarifying questions.
+- Make the problem clear at first glance in replies, plans, issues and comments. Cut context the reader does not need to act.
 - Answer the requested scope; add risks or alternatives only when they change the decision.
 - When an English message from the user has a real grammar or phrasing mistake, or a word from their native language, end the reply with a one-line natural English version and a brief reason. Skip obvious keyboard typos, wrong-layout slips, and telegraphic 1–5 word commands.

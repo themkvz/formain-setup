@@ -49,7 +49,7 @@ Use the tracker's own status names; map these to the closest ones.
 * Create temporary test data only when the brief allows it, and remove it afterward. Do not submit, send, delete, or change shared data without that permission.
 * Test the changed behavior, not the whole product. Do not report unrelated old problems.
 * When the expected behavior is unclear, report the question instead of inventing a requirement.
-* Do not create follow-up issues. List them under Missing or Differs.
+* Do not create follow-up issues. List each finding under Missing or Differs as one problem that can be fixed and checked on its own.
 * Screenshots are optional: take one when the brief asks for proof or when it explains a finding better than text. Save with `playwright-cli screenshot --filename=.playwright-cli/proof/<flow>-<state>.png` from the project root, kebab-case names. When the brief asks for approval of a UI change, give before and after screenshots, and a video or trace for multi-step flows. Do not stage or commit them.
 * No secrets, personal data, or internal hostnames in the tracker or the report.
 

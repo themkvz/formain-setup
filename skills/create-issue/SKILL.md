@@ -1,6 +1,6 @@
 ---
 name: x-create-issue
-description: Create one concise issue from the current conversation on Linear, Jira, Azure DevOps, GitHub, GitLab, or another configured tracker, using an available MCP integration or installed CLI.
+description: Create short, finishable issues from the current conversation on Linear, Jira, Azure DevOps, GitHub, GitLab, or another configured tracker, using an available MCP integration or installed CLI. Splits separate outcomes into related issues.
 argument-hint: "[focus, tracker, or project]"
 disable-model-invocation: true
 effort: medium
@@ -8,72 +8,64 @@ effort: medium
 
 # Create Issue
 
-Create one issue from the current conversation. Keep it short and useful: someone who missed the conversation should understand what is wrong or wanted, and when it is done.
+Turn the current conversation into issues that can be finished. A reader who missed the conversation should understand the problem in a few seconds and know when it is done.
 
-Create only when the user explicitly authorizes issue creation in the target tracker or project. The user directly invoking this skill to create an issue grants that authorization. Delegation or automatic skill use alone does not. Without authorization, prepare a draft. Do not ask again when authorization is already clear.
+Create only when the user explicitly authorizes issue creation in the target tracker or project. The user directly invoking this skill to create an issue grants that authorization, including for the split in step 2. Delegation or automatic skill use alone does not. Without authorization, prepare a draft. Do not ask again when authorization is already clear.
 
 ## Process
 
-1. **Scope.** Text passed with the command narrows the focus or names the tracker/project; it wins over inference. Prefer one problem or one vertical slice per issue (a slice is a behavior that can be shown or checked on its own). If the conversation holds several unrelated problems and no focus was given, ask which one or offer to split. When the user wants several related problems in one issue, that is fine: list each as its own numbered part or its own acceptance criteria so each can be checked separately.
-2. **Tracker.** Infer it from, in order: the user's words, project instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`), issue keys in the branch name or recent commits (`ENG-123`, `PROJ-45`, `AB#123`), then the git remote host (`github.com`, `gitlab`, `dev.azure.com`). An issue key beats the remote host: many GitHub repos track work in Linear or Jira. Ask only when signals conflict or none exist.
-3. **Tool.** Prefer a connected MCP tool for that tracker. Otherwise use an installed, authenticated CLI and check its `--help` before the first call:
-   - Linear: Linear MCP or a Linear CLI
-   - Jira: Jira/Atlassian MCP, `acli`, or `jira`
-   - Azure DevOps: Azure DevOps MCP or `az boards work-item create`
-   - GitHub: GitHub MCP or `gh issue create`
-   - GitLab: GitLab MCP or `glab issue create`
-4. **Duplicates.** Run a quick search for open issues with the key terms. If a clear match exists, return it instead of creating a new one and offer to add a comment with `/x-issue-comment`. Skip this step if the tool has no search.
-5. **Fields.** First read the tracker's field metadata: Jira (`listJiraProjectIssueTypesMetadata`, required fields, custom fields such as Story Points); Linear (team labels, estimate scale, cycles, projects, templates); GitHub (labels, milestones, issue types, projects); Orbit (labels, cycles, milestones, members). Then fill every field that has evidence, using only values that already exist. Never create labels or other values.
-   - Type: Bug, Feature, Task, etc. from the tracker's list.
-   - Labels, project, milestone, area: from project instructions, issue templates (`.github/ISSUE_TEMPLATE/`, `.gitlab/issue_templates/`), the parent issue, or matching existing labels.
+1. **Scope.** Text passed with the command narrows the focus or names the tracker/project; it wins over inference. If the conversation holds unrelated problems and no focus was given, ask which to file.
+2. **Make it finite.** Each issue has one outcome, reachable by a known solution, with acceptance criteria that can all be met and checked. Then it can be closed.
+   - **Several outcomes:** split into issues that can each be done, checked, and closed alone. Link them as related. Use `blocks` only when one truly cannot start before another. Do not add a parent issue just to group them.
+   - **One outcome, several steps:** keep one issue. Do not split by layer (DB, API, UI).
+   - **Open-ended goal** ("improve performance", "clean up auth"): file the concrete problems the conversation supports. Never invent a target or number.
+   - **Unknown solution or cause:** if the wrong behavior is clear, file the bug. Otherwise file an investigation with one question, done when the answer or decision is recorded. Do not file the follow-up work until that answer exists.
+   - **User asks for one issue:** keep one, and give each part its own criteria.
+3. **Tracker.** Infer it from, in order: the user's words, project instructions (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`), issue keys in the branch name or recent commits (`ENG-123`, `PROJ-45`, `AB#123`), then the git remote host. An issue key beats the remote host: many GitHub repos track work in Linear or Jira. Ask only when signals conflict or none exist.
+4. **Tool.** Prefer a connected MCP tool. Otherwise use an installed, authenticated CLI (a Linear CLI, `acli`/`jira`, `az boards work-item create`, `gh issue create`, `glab issue create`) and check its `--help` before the first call.
+5. **Duplicates.** Search open issues for each planned issue, if the tool can. On a clear match, return the existing issue instead and offer a comment with `/x-issue-comment`.
+6. **Fields.** Read the tracker's field metadata, then fill every field that has evidence, using only values that already exist. Never create labels or other values. Omit what you cannot justify. Ask one question only for a required field that nothing supplies.
+   - Type, labels, project, milestone, area: from project instructions, issue templates, the parent issue, or matching existing values.
    - Priority: from stated impact. Urgent = outage, data loss, or security. High = core flow broken, no workaround. Medium = workaround exists. Low = cosmetic. No impact signal: leave unset.
-   - Assignee: "me" when the conversation shows the user will do the work; a named person when one is given (resolve with the tracker's user lookup); otherwise unassigned.
-   - Estimate or story points: only when the team's recent issues use them and the scope is clear. Use the team's scale.
+   - Assignee: "me" when the conversation shows the user will do the work; a named person when one is given; otherwise unassigned.
+   - Estimate: only when the team's recent issues use them and the scope is clear. Use the team's scale.
    - Cycle, sprint, due date: only when stated.
-   - Parent, blocks, blocked by, relates to, duplicate of: from issue keys in the conversation. Check that each key exists. Set them as the tracker's native relations (Linear parentId, blocks, blockedBy, relatedTo, duplicateOf; Jira parent and issue links; GitHub sub-issues). If a key is a clear duplicate, return it instead of creating (see step 4).
-   - Attachments and links: screenshots, logs, or files from the conversation that exist on disk, and URLs (PR, error tracker, docs, design). Upload files with the tracker's attachment tool. Add URLs as link attachments where supported. Redact secrets first.
-   
-   Omit any field you cannot justify. Ask one focused question only for a required field that nothing supplies.
-6. **Format.** Use the user's explicit format first, then the applicable tracker or repo issue template. Otherwise inspect 2–3 recent, relevant issues in the same project or team and of the same type, if available. Match the recurring title convention, language, headings and order, detail level, and acceptance criteria style. If examples vary, use the closest issue type. Copy structure only, never facts, status, people, or labels. Even when you follow a pattern or template, leave out optional sections that have no facts for this issue, such as a `Context` heading that would only repeat the title. Use the formats below only when no usable pattern is accessible. Keep required template fields; state unknown facts as unknown, or ask only when required for a valid, actionable issue. Never invent reproduction steps.
-7. **Prepare or create.** Write in the tracker's native format (Azure DevOps descriptions are HTML; Jira may need wiki markup or ADF depending on the tool). With a CLI, pass the body through a file or heredoc (`--body-file`) so newlines and backticks survive shell quoting. Before creating, edit the title and body with `~/.agents/skills/x-unslop/SKILL.md` (read it by path). Then check that the issue covers one problem or lists its parts separately, that a duplicate search was done (when the tool can search), that every statement is supported, that the problem and outcome are clear, that required fields are present, and that limits, negations, numbers, and units are intact.
-8. **Report.** Without authorization, return the draft and target. When authorized, create the issue and return the identifier, title, URL, and fields set. If no suitable authenticated tool exists, name the MCP or CLI needed and print the final title and body ready to paste.
+   - Relations: the links from step 2 and issue keys in the conversation that exist. Use the tracker's native relations.
+   - Attachments: files from the conversation that exist on disk, and URLs (PR, error tracker, docs, design). Redact secrets first.
+7. **Format.** Use the user's format first, then the tracker or repo issue template. Otherwise match the title convention, language, headings, and criteria style of 2 or 3 recent issues of the same type. Copy structure only, never facts, status, people, or labels, and do not copy their length. Use the fallback below when there is no usable pattern. Keep required template fields and state unknown facts as unknown.
+8. **Write and check.** Use the tracker's native format (Azure DevOps descriptions are HTML; Jira may need wiki markup or ADF). With a CLI, pass the body through a file or heredoc so newlines and backticks survive. Edit the title and body with `~/.agents/skills/x-unslop/SKILL.md` (read it by path). Check that each issue is finite, every statement is supported, and limits, negations, numbers, and units are intact.
+9. **Report.** Without authorization, return the drafts and target. When authorized, create the issues, then link them. For each, return the identifier, title, URL, and fields set. If one fails, list what was created and what was not; never recreate one that exists. If no authenticated tool exists, name the MCP or CLI needed and print each title and body ready to paste.
 
 ## Writing rules
 
-- General style rules live in `~/.agents/skills/x-unslop/SKILL.md`. The rules here are specific to issues.
-- Describe the known problem and desired outcome, not a claim that the work is already complete.
-- Use short, plain words: "fix", not "implement a solution for". Standard acronyms such as DB, API, and HTTP are fine; do not invent abbreviations such as cfg, impl, or fn. Do not use arrows.
-- Cut filler, ceremony, greetings, closers, and emojis. Omit branch, push, delivery, readiness, and workflow status updates.
-- Fragments are fine in bullets and checklist items. Use whole sentences in description prose. Keep words such as not, never, no, only, and except, as well as exact numbers and units.
+- The title and first sentence must explain the problem on their own.
+- Keep only facts the assignee needs to do or check the work. Delete any section or line that adds none. No Context or Notes section by default, no conversation history, no rejected options.
+- Describe the problem and the outcome, not a claim that the work is done. State a decided solution in one sentence.
+- Aim for 1 to 5 acceptance criteria. More is a sign of a second outcome: check step 2 again, but never drop a real requirement to fit.
+- Each criterion is an observable result, not an activity. "Export includes archived orders", not "Investigate export" or "Improve export".
+- Never invent reproduction steps. Leave them out when unknown.
+- No file paths or code snippets: they go stale. Exception: a trimmed snippet that records a decision better than prose, such as a schema.
+- No branch, push, delivery, or workflow status. No invented abbreviations (cfg, impl, fn) and no arrows.
 - Preserve safety instructions, for example: "Back up first. Then run migration: it drops the column."
+- Issues are often visible to more people than the conversation was. Never include secrets, tokens, `.env` values, personal data, customer names, or internal hostnames.
 
 ## Fallback issue format
 
-**Title:** action-oriented, under 80 characters. Features and tasks: imperative (`Add retry to invoice sync`). Bugs: the symptom (`Invoice sync drops items after timeout`).
+**Title:** under 80 characters. Features and tasks: imperative (`Add retry to invoice sync`). Bugs: the symptom (`Invoice sync drops items after timeout`). Investigations: the question (`Find why invoice sync times out`).
 
-**Feature or task body:**
+**Feature, task, or investigation:**
 
 ```markdown
-## What to build
-
-<The end-to-end behavior from the user's point of view, not a layer-by-layer list. A decision already made goes here as one sentence.>
+<1 to 3 sentences: the problem, then the behavior to build or the question to answer.>
 
 ## Acceptance criteria
 
-- [ ] <Can be checked on its own>
-
-## Blocked by
-
-- <Issue key>
-
-## Parent
-
-<Issue key>
+- [ ] <Observable result>
 ```
 
-Use `Blocked by` and `Parent` sections only when the tracker has no native relation or parent field. Otherwise set the native field and omit the section.
+Add `Blocked by`, `Related`, or `Parent` lines with issue keys only when the tracker has no native field for them.
 
-**Bug body (repro first, short):**
+**Bug:**
 
 ```markdown
 ## What happened
@@ -84,19 +76,11 @@ Use `Blocked by` and `Parent` sections only when the tracker has no native relat
 
 ## Expected
 
-<What it should do.>
+<What it should do. The bug is done when this holds.>
 
 ## Environment
 
-<Version or commit, platform, browser: only what matters for this bug.>
+<Only what matters for this bug: version, platform, browser.>
 ```
 
-Drop the steps when they are unknown rather than guessing. Drop Environment when it does not matter.
-
-Rules after the formats:
-
-- Leave out any section that has no facts. Each section must pass one test: if deleted, would the assignee lose a fact? If not, delete it. No Context or Notes section by default.
-- No file paths or code snippets. They go stale. Exception: a snippet that records a decision better than prose (schema, type shape), trimmed.
-- Linear only: implementation hints the assignee may want (approach, likely code areas) go in a collapsible section at the end. Write a line `+++ Agent notes`, the notes, then `+++` on its own line. Keep it out of other trackers unless the project uses something similar.
-
-Issues are often visible to more people than the conversation was, and public on open-source repos. Never include secrets, tokens, `.env` values, personal data, customer names, or internal hostnames (links to issues and PRs are fine); paraphrase or redact.
+Linear only: put implementation hints the assignee needs in a collapsible section at the end: a line `+++ Agent notes`, the notes, then `+++` on its own line.

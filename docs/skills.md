@@ -101,15 +101,15 @@ and run it only after the user approves.
 
 For both tracker skills, a direct user command authorizes the requested action on the specified target. An agent reading the skill or delegating work can only prepare a draft unless the user authorized publication.
 
-User-invoked only. Creates one concise issue from the current conversation using a connected tracker MCP integration or an installed, authenticated CLI. Matches an explicit format, an applicable issue template, or recent relevant issues before using its fallback format.
+User-invoked only. Creates short, finishable issues from the current conversation: one outcome each, with criteria that can all be met. Separate outcomes become independent related issues, and an unknown solution becomes an investigation with one question. Uses a connected tracker MCP integration or an installed, authenticated CLI, and matches an explicit format, an applicable issue template, or recent relevant issues before using its fallback format.
 
-The fallback body fits the work: What to build and Acceptance criteria for features and tasks, What happened, Expected, and Environment for bugs, with no default Context. It fills tracker fields from the tracker's metadata, using only existing values, and sets native relations (parent, blocks, relates to, duplicate) and attachments.
+The fallback body fits the work: a short problem statement and Acceptance criteria for features, tasks, and investigations, What happened, Expected, and Environment for bugs, with no default Context. It fills tracker fields from the tracker's metadata, using only existing values, and sets native relations (parent, blocks, relates to, duplicate) and attachments.
 
-It supports Linear, Jira, Azure DevOps, GitHub, GitLab, and other configured trackers. If no publishing tool is available, it returns a title and body ready to paste.
+It supports Linear, Jira, Azure DevOps, GitHub, GitLab, and other configured trackers. If no publishing tool is available, it returns each title and body ready to paste.
 
 ## `x-issue-comment`
 
-User-invoked only. Posts one concise, factual comment per tracker issue. Uses Changes, Checks, and optional Notes, with Context only when the comment covers part of the issue or the issue text is out of date.
+User-invoked only. Posts one short, factual comment per tracker issue, limited to that issue's outcome. Work outside it is reported to the user as a possible separate issue. Uses Changes, Checks, and optional Notes, with Context only when the comment covers part of the issue or the issue text is out of date.
 
 ```text
 /x-issue-comment        concise comment
