@@ -60,8 +60,9 @@ Threat model rules:
    - **Existing `AGENTS.md`:** add only the `## Docs` block if it is missing. When a section duplicates a new doc (architecture, folder trees, feature descriptions), propose moving it into that doc and leaving the pointer. Full trimming stays with `/x-init-cleanup`.
    - **Separate `CLAUDE.md`:** if `CLAUDE.md` is empty, a broken symlink, or only `@AGENTS.md`, plan `CLAUDE.md -> AGENTS.md`. If it has unique content, tell the user to run `/x-init-cleanup` and do not touch it.
 6. **Plan the root `README.md` change.** Add or update a short `## Docs` section that links `docs/README.md`. If no `README.md` exists, propose a minimal one (name, 1-sentence purpose, quick start, docs link). Never rewrite other README sections.
-7. **Preview and wait for approval.** Show the preview format below. Write nothing until the user says `OK`.
-8. **Write.** Write the docs, then `AGENTS.md`, the symlink (`ln -s AGENTS.md CLAUDE.md`), and the README change. Check that every relative link and every path named in the docs exists. Report files written, line counts, and open `TODO(verify)` items. Never commit.
+7. **Offer a verify skill (optional).** If the repo has something to run and no `verify` skill yet, draft a short one with the shape below. Skip it for libraries whose tests already cover everything, or when the user does not want it.
+8. **Preview and wait for approval.** Show the preview format below. Write nothing until the user says `OK`.
+9. **Write.** Write the docs, then `AGENTS.md`, the symlink (`ln -s AGENTS.md CLAUDE.md`), the README change, and the verify skill if approved. Check that every relative link and every path named in the docs exists. Report files written, line counts, and open `TODO(verify)` items. Never commit.
 
 ## AGENTS.md shape
 
@@ -80,6 +81,28 @@ Read [README.md](docs/README.md) first: it lists the project docs in reading ord
 ```
 
 Keep it under ~30 lines. Do not repeat doc content or a doc link that a skill already routes.
+
+## Verify skill shape
+
+It tells an agent how to start the app and see a change work. Keep it a guide, not a gate: about 15 lines, one main flow, no checklists. Save it as `.agents/skills/verify/SKILL.md` with a symlink `.claude/skills/verify -> ../../.agents/skills/verify`.
+
+```markdown
+---
+name: verify
+description: Start <app> and check that a change works in the running app. Use after changing behavior; skip for docs, comments, and small config edits.
+---
+
+# Verify
+
+1. Start: `<command>`, then open `<URL or entry point>`. Reuse a running server.
+2. Check the part you changed. If unsure, walk the main flow: <one line>.
+3. It works when <what you should see>.
+
+Test data or login: <where to find it, never the values>.
+If something cannot run here, say what was not checked and carry on.
+```
+
+Use only commands you found in the repo. Mark a start command you did not run as `TODO(verify)`.
 
 ## Preview format
 
@@ -105,6 +128,12 @@ Symlink: `CLAUDE.md -> AGENTS.md` (<create / exists / skipped: reason>)
 
 ```diff
 <Docs section diff>
+```
+
+## Verify skill
+
+```markdown
+<full SKILL.md, or "skipped: reason">
 ```
 
 ## Open questions

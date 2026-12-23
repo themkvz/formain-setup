@@ -244,12 +244,17 @@ if [[ "$1" == "--version" ]]; then echo 'startup warning' >&2; echo 'test versio
 if [[ "$1" == plugin && "$2" == validate ]]; then exit 1; fi
 exit 0
 EOF
-chmod +x "$TEST_HOME/bin/agy" "$TEST_HOME/bin/claude"
+cat > "$TEST_HOME/bin/rtk" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == init ]]; then echo '[ok] Hook: rtk hook claude'; fi
+EOF
+chmod +x "$TEST_HOME/bin/agy" "$TEST_HOME/bin/claude" "$TEST_HOME/bin/rtk"
 env HOME="$TEST_HOME" PATH="$TEST_HOME/bin:/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-tools.log" || die "doctor.sh failed"
 grep -q '^! Codex AGENTS.override.md shadows' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed override"
 grep -q '^! Could not list agy agents$' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed agy error"
 grep -q '^! agy installed but version unavailable$' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed version error"
 grep -q '^! Claude component validation failed' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed Claude validation error"
+grep -q '^! RTK Claude hook is on' "$TEST_HOME/doctor-tools.log" || die "doctor.sh missed RTK Claude hook"
 grep -q '^✓ claude: test version$' "$TEST_HOME/doctor-tools.log" || die "doctor.sh confused stderr with version"
 if grep -Eq '^! agy did not load agent:|^✓ agy: agy error' "$TEST_HOME/doctor-tools.log"; then
   die "doctor.sh misreported agy error"
@@ -258,9 +263,14 @@ cat > "$TEST_HOME/bin/agy" <<'EOF'
 #!/usr/bin/env bash
 if [[ "$1" == agents ]]; then echo builder; else echo 'test version'; fi
 EOF
+cat > "$TEST_HOME/bin/rtk" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == init ]]; then echo '[--] Hook: not found'; fi
+EOF
 env HOME="$TEST_HOME" PATH="$TEST_HOME/bin:/usr/bin:/bin" "$TEST_HOME/.ai/scripts/doctor.sh" > "$TEST_HOME/doctor-agents.log" || die "doctor.sh failed"
 grep -q '^✓ agy loads agent: builder$' "$TEST_HOME/doctor-agents.log" || die "doctor.sh missed loaded agent"
 grep -q '^! agy did not load agent: debugger$' "$TEST_HOME/doctor-agents.log" || die "doctor.sh missed absent agent"
+grep -q '^✓ RTK Claude hook is off' "$TEST_HOME/doctor-agents.log" || die "doctor.sh warned without RTK Claude hook"
 rm "$TEST_HOME/.codex/AGENTS.override.md"
 pass "doctor reports override and tool errors"
 

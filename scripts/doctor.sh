@@ -457,9 +457,9 @@ if command -v rtk >/dev/null 2>&1; then
   rtk_output="$(rtk init --show 2>/dev/null || true)"
 
   if grep -q '\[ok\] Hook:' <<<"$rtk_output"; then
-    ok "RTK Claude hook configured"
+    warn "RTK Claude hook is on. It rewrites Bash commands after auto mode reviews them, so auto mode can refuse them. Remove the 'rtk hook claude' entry from PreToolUse in ~/.claude/settings.json. The Codex hook can stay."
   else
-    warn "RTK Claude hook not detected"
+    ok "RTK Claude hook is off (it conflicts with auto mode)"
   fi
 
   gain_output="$(rtk gain 2>/dev/null || true)"

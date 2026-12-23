@@ -69,7 +69,7 @@ This repository is the source of truth. `bootstrap.sh` compiles `GLOBAL.md`, win
 * **Skills load on demand.** Most skills require explicit invocation in Claude Code and Codex. See [skill discovery and invocation](docs/skills.md) for client differences.
 * **Safety lives in tool permissions, not prompts.** Rules such as "approval before push" and "no force push or `git reset --hard`" belong in each tool's permission settings. This repository doesn't manage those settings.
 * **CLIs over context-heavy MCP servers.** It uses the Context7 CLI and Playwright CLI instead of their MCP servers.
-* **Token-efficient tooling.** RTK compresses shell and tool output, and the Ponytail Claude plugin encourages smaller implementations. `doctor.sh` reports whether both are present.
+* **Token-efficient tooling.** RTK compresses shell output in Codex, and the Ponytail Claude plugin encourages smaller implementations. Keep the RTK hook off in Claude Code: it rewrites commands after auto mode reviews them, so [auto mode can refuse them](https://code.claude.com/docs/en/errors#hook-changed-input-after-review). `doctor.sh` checks for Ponytail and warns if the RTK Claude hook is on.
 * **Project knowledge stays in the project.** Architecture, commands, and specs belong in each repository (for example via OpenSpec), not in global config.
 
 ## Compatibility
