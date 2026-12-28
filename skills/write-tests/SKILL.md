@@ -33,14 +33,7 @@ Additional rules:
 - **No test-only production code**: never add `_resetForTests()` or `_getInternalState()` helpers to production code; remove existing ones when pruning the tests that depended on them.
 - **Rewrite vs. delete**: if a fragile test still covers behavior callers rely on, rewrite it against the observable contract instead of deleting coverage. Never delete a failing test just to make checks pass.
 
-## 2. Structure and readability
-
-- Separate setup/config, test data, test cases, and reusable helpers cleanly. Only include sections that serve a purpose.
-- Write each test as a scannable flow (**Arrange / Act / Assert** or **Given / When / Then**) with one logical action per step.
-- Keep indentation, spacing, and naming consistent across the suite. Use blank lines only to separate logical blocks.
-- Comments explain *why* (assumptions, constraints, unusual behavior), never narrate what the next line already says.
-
-## 3. Test data, variables, and secrets
+## 2. Test data, variables, and secrets
 
 - Put repeated or meaningful values into descriptively named variables, constants, or fixtures rather than hardcoding literals across steps.
 - **Never hardcode credentials, tokens, or secrets** in test files or committed variables; use the environment's approved secret mechanism.
@@ -48,18 +41,12 @@ Additional rules:
 - Use valid test data that respects real domain constraints (required fields, validation rules, types, permissions).
 - Make tests repeatable and isolated: create unique, test-owned records so repeated or parallel runs do not collide on duplicates or shared mutable state.
 
-## 4. Setup, teardown, and safe cleanup
+## 3. Setup, teardown, and safe cleanup
 
 - Use suite-level setup (`beforeAll`, `Suite Setup`) only when multiple tests genuinely share the same prerequisite or session. Keep per-test starting state inside each test or local fixture — overusing shared setup creates hidden dependencies.
 - Design teardown for partial failures: cleanup must run safely if a test fails halfway through, remove only test-owned data/resources, and never delete state another test depends on.
 
-## 5. Reusable helpers without hiding intent
-
-- Tests should communicate *what* business scenario is being verified; helpers, fixtures, or keywords handle repeated *how*.
-- Give helpers clear purpose-driven names, focus each on one understandable task, accept parameters for varying inputs, and avoid cross-test state.
-- Keep granularity balanced: do not hide ten unrelated operations inside one opaque helper, and do not wrap every trivial one-liner.
-
-## 6. Assertions and locators
+## 4. Assertions and locators
 
 - **Never confuse completing an action with passing a test.** Clicking, saving, or calling a function proves nothing until you verify the resulting state.
 - Think in three stages: **Action** (run the business operation) -> **Verification** (assert observable state) -> **Outcome** (clear failure showing which requirement broke).
@@ -67,7 +54,7 @@ Additional rules:
 - For UI/E2E tests, prefer semantic, accessible, or metadata-aware locators (`getByRole`, `getByLabel`, `getByTestId`, library semantic locators) over brittle DOM/CSS selectors tied to layout.
 - Confirm exact library APIs, matchers, and keyword signatures against the version installed in the project rather than assuming examples work everywhere.
 
-## 7. Robot Framework (`.robot`) specifics
+## 5. Robot Framework (`.robot`) specifics
 
 When authoring `.robot` files:
 

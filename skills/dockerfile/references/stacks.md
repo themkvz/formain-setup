@@ -1,6 +1,6 @@
 # Stack Dockerfile recipes
 
-Copy-ready production templates. Adjust ports, entrypoints, health paths, and pinned image tags to match the project.
+Production templates. Adjust ports, entrypoints, and health paths to match the project. The image tags are examples and go out of date: use the project's versions, or look up a currently supported release and pin it.
 
 ## Bun builder and Node.js runtime for SSR
 
@@ -110,7 +110,8 @@ CMD ["bun", "./dist/index.js"]
 # syntax=docker/dockerfile:1
 
 FROM node:26.0-alpine AS base
-RUN corepack enable
+# Node.js 25+ images do not include Corepack.
+RUN npm install -g corepack && corepack enable
 
 FROM base AS deps
 WORKDIR /app
@@ -219,7 +220,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```dockerfile
 # syntax=docker/dockerfile:1
 
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27-alpine AS builder
 WORKDIR /src
 
 COPY go.mod go.sum ./

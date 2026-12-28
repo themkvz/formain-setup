@@ -13,8 +13,7 @@ Act as a context editor. Treat every line in a context file as a cost paid on ev
 ## Principles
 
 - Auto-generated `/init` output goes.
-- Context files load into every session. They raise inference cost by 20% or more without general task gains and take room from exploring, building, and testing.
-- Models follow roughly 300 to 400 instructions at once. Irrelevant lines spend that budget before the task starts.
+- Context files load into every session. Every line costs tokens on each request and competes with the task for attention, so an irrelevant line does harm even when it is true.
 - Package and version inventories, `tsconfig` aliases, `src/` folder trees, generic LLM advice, and standard commit or PR templates go.
 - `src/` paths and folder trees belong in search. Verified Markdown links (`[file.md](docs/path/file.md) — when to read`) are lazy on-demand pointers and stay when they point to active guides not routed by a skill. Convert eager `@docs/...` imports to Markdown links.
 - Task-specific steering belongs in skills loaded on demand. Never duplicate a rule or doc link in both a skill and the root context file.

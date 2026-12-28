@@ -56,7 +56,7 @@ Example:
 
 ## Writing rules
 
-- One fact per bullet, one sentence where possible. Aim for up to 5 bullets in total outside `qa` mode, but never drop a required action or limit to fit.
+- One fact per bullet, one sentence where possible. Outside `qa` mode, keep only what a reader with a few seconds needs, and always keep a required action or limit.
 - Leave out code details unless the reader must act on them, such as a migration, flag, or breaking API change.
 - In every language and in `qa` mode, omit raw command lists, environment inventories, and skipped or pending checks (`Перевірено: tests/ts/check`, `Not checked on staging`). If a remaining check needs the reader, write it as `To check`.
 - Omit branch, commit, push, deployment, and workflow status (`Not deployed`, `Not committed`).

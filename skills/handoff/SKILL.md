@@ -39,7 +39,7 @@ Use this shape. Omit empty sections. Prefer paths and focused commands over tran
 - Remaining: blockers, risks and the next concrete action
 ```
 
-Exclude credentials, personal data, private URLs, browser state and raw logs. Record a manual step as pending without copying authentication details. Re-read the saved note. Report its path and the next step. Never stage, commit or push it.
+Exclude credentials, personal data, private URLs, browser state and raw logs. Record a manual step as pending without copying authentication details. Report the note's path and the next step. Never stage, commit or push it.
 
 ## Resume
 

@@ -143,7 +143,7 @@ Then report to the user:
 ## Tips
 
 - **Start from a skeleton:** script away the function bodies, so the whole codebase fits in context.
-- **Summarize with subagents:** have them summarize parts of the codebase, so you can reason across all of it at once.
+- **Summarize with subagents when the skeleton is not enough:** if the scope does not fit in your context, have them summarize parts of it, so you can reason across all of it at once.
 - **Check the dependency graph often:** script one that shows what imports what, and rerun it as you go.
 - **Enter where leverage is highest:** start looking there first.
 - **Keep a decision log:** compaction is less of a problem that way.

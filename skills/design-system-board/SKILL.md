@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Design system board
 
-Generate a comprehensive, production-ready design system documentation board for an Enterprise Automation web app.
+Generate a design system documentation board for an Enterprise Automation web app.
 
 If the user gave arguments (product, theme, brand color), they replace the defaults below. Everything else stays.
 
@@ -39,6 +39,6 @@ If the user gave arguments (product, theme, brand color), they replace the defau
 
 ## Output
 
-- Must look like a professional, organized Figma file ready for developer handoff.
+- Laid out like a Figma file for developer handoff: a developer can build from the board alone, because every token shows its name and value and every component names the tokens it uses.
 - Clear section dividers, large section headers, high-contrast typography.
 - Components use the tokens from DS-01 to DS-03, not one-off values.
