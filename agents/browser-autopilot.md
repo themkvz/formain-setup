@@ -1,7 +1,7 @@
 ---
 name: browser-autopilot
 description: Operates a visible browser with reusable sign-ins. Navigate sites, fill forms, read dashboards and perform requested browser actions. Use qa-assistant for testing.
-tools: Read, Bash
+tools: Read, Bash, Skill
 model: haiku
 effort: low
 codex-model: gpt-6.1-terra

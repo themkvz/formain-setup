@@ -104,7 +104,7 @@ Wait for the answer. Mark fixes the user rejects as `skipped (user)` and batches
 
 Remove the special cases the redesign makes unnecessary, and keep the ones the system still needs. Don't go looking for bugs separately. A structural fix may fix some along the way, which is fine.
 
-Work one batch at a time, one fix at a time. The end of each batch is a safe stop: checks green, log up to date. When a fix is decided and spans more than a few lines, hand it to the `builder` agent if you have one: name the files and the exact change, and give parallel builders files that don't overlap. After each fix, run the affected checks, then mark the fix `done` in the log. A fix that breaks behavior is not done.
+Work one batch at a time, one fix at a time. The end of each batch is a safe stop: checks green, log up to date. Make fixes yourself by default. Hand a decided fix to the `builder` agent, if you have one, only when it is large and mechanical, or when independent fixes can run in parallel: name the files and the exact change, and give parallel builders files that don't overlap. After each fix, run the affected checks, then mark the fix `done` in the log. A fix that breaks behavior is not done.
 
 If the user chose Comments:
 
@@ -120,14 +120,14 @@ If the user chose Tests, do this last, because tests are your regression safety 
 
 ## 5. Check, and repeat until done
 
-Have subagents search for special cases, hidden links, needless links and surplus. Give each one a part of the codebase, the three categories and the special-case list from step 2, and ask for findings in the log format with `file:line`. Check each finding yourself before you act on it. New findings go through steps 3–4; a new `[contract]` fix needs the user's yes first. **Do not stop until there is nothing worth fixing left in the approved batches and scope.** Findings outside them go in the log as `later` or `open (other area)`. If a round still finds about as many problems as the first list did, the scope was too big: stop at the end of the batch and propose a smaller one.
+Search the scope again for special cases, hidden links, needless links and surplus. Do it yourself when the scope fits in your context. When it does not, split it between subagents: give each one a part of the codebase, the three categories and the special-case list from step 2, and ask for findings in the log format with `file:line`. Check each subagent finding yourself before you act on it. New findings go through steps 3–4; a new `[contract]` fix needs the user's yes first. **Do not stop until there is nothing worth fixing left in the approved batches and scope.** Findings outside them go in the log as `later` or `open (other area)`. If a round still finds about as many problems as the first list did, the scope was too big: stop at the end of the batch and propose a smaller one.
 
 You're done when:
 
 - **As few special cases are left in the system as possible.** How many remain is the best measure of how close you are.
 - A typical change lands in one place.
 - Every import is reasonable, and nothing imports anything more volatile than itself.
-- Subagents have no issues left that are worth fixing.
+- A repeat search finds no issues left that are worth fixing.
 - Intended behavior is the same as when you started, apart from bugs the refactor fixed. Test this at the end: run every baseline check again and compare.
 
 Then report to the user:
