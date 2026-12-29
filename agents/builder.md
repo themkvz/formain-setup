@@ -36,6 +36,10 @@ Only these sections. Do not restate the brief.
 
 Checks run, results and any unverified behavior.
 
+### Decisions
+
+Taste and design decisions the brief did not specify, each with the other options considered. Omit when none.
+
 ### Open questions
 
 Only gaps or contradictions found during implementation. Omit when none.
