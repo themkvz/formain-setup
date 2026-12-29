@@ -228,6 +228,17 @@ User-invoked only. A structural refactor of the whole codebase, or of one area p
 
 `scripts/cochange.sh` prints git churn and files that change together; `references/tooling.md` lists skeleton and import-graph commands per ecosystem.
 
+## `x-toloka`
+
+User-invoked only. An experiment, separate from the shared agents. Runs one task unattended: the lead agent agrees on acceptance criteria with you, a model from one vendor writes the code in a separate worktree, and a model from a different vendor verifies it. The two steps repeat until the criteria pass or 3 rounds fail. Takes a plain request, a spec file, an OpenSpec change or an issue. Uses tools that start other agents, such as Paseo, when the session has them, and the `codex`, `agy` and `claude` CLIs otherwise.
+
+Running it approves commits to a `toloka/<slug>` branch and a push of that branch for that run, which overrides the approval rules in `GLOBAL.md`. It never merges, opens a PR, deploys or force-pushes. Notes stay in `.toloka/`, ignored by git. The report counts real defects only the verifier caught, so you can decide whether the second vendor is worth its cost.
+
+```text
+/x-toloka openspec/changes/user-auth
+/x-toloka add rate limiting to the login endpoint verifier=claude
+```
+
 ## `x-wait-what`
 
 User-invoked only. Re-explains the last message as a smart caveman: short line, 3–6 steps, why, next action. Keeps real terms and `path:line` references. Runs at low effort to save tokens. Pass the confusing part to narrow it.
