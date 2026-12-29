@@ -62,6 +62,7 @@ sync_agent() {
             else if (t == "Write") add_tool("write_file")
             else if (t == "Bash") { add_tool("run_command"); add_tool("manage_task") }
             else if (t == "WebSearch" || t == "WebFetch") add_tool("search_web")
+            else if (t == "Agent") add_tool("invoke_subagent")
           }
         } else {
           add_tool("read_file")

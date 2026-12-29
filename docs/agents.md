@@ -47,6 +47,18 @@ QA and Verifier follow the [interactive browser workflow](skills.md#x-playwright
 
 Project Manager and QA Assistant read `~/.agents/skills/x-issue-comment/SKILL.md` (and `~/.agents/skills/x-create-issue/SKILL.md` for the project manager) by path, because those skills set `disable-model-invocation`. Those skills read `~/.agents/skills/x-unslop/SKILL.md` by path in the same way.
 
+## QA Lead
+
+Runs a launch QA round when you ask for it. Five `qa-assistant` agents act as different first-time users (impatient, skeptic, mobile on slow 3G, literal non-native speaker, breaker) and go from the landing page to the first success in a real browser. The lead merges their screenshots and notes into one list ranked by how many users hit each problem, fixes it in one pass and sends five new users through the same flow.
+
+It edits code but never commits. Prices, legal text, product promises, dependencies, migrations and public API or auth changes come back to you as proposals. Point it at an app that runs locally from the repository. It asks before touching production, because the users create accounts and submit junk.
+
+```text
+Use qa-lead on http://localhost:3000. First success: the user sends an invoice.
+```
+
+A full run starts ten or more agents. Claude Code [lets a subagent start its own subagents](https://code.claude.com/docs/en/sub-agents#let-subagents-spawn-their-own-subagents) unless `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` is `1`. The Antigravity generator maps `Agent` to `invoke_subagent`. Codex documents a limit on concurrent agents (`agents.max_concurrent_threads_per_session`) but not nesting. Where the lead cannot start agents, it walks each user itself, one at a time.
+
 ## Client formats
 
 Claude Code reads the [Markdown agent definitions](https://code.claude.com/docs/en/sub-agents) directly. The `tools` and `disallowedTools` fields apply to Claude. Antigravity gets translated tools. Codex does not import those lists.
@@ -78,6 +90,6 @@ Current picks:
 | `browser-autopilot` | `haiku` / low | `gpt-6.1-terra` / low | `flash_lite` |
 | `builder`, `project-manager`, `qa-assistant` | `haiku` / high | `gpt-6.1-terra` / high | `flash` |
 | `debugger` | `opus` / medium | `gpt-6.3-astra` / medium | `inherit` |
-| `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
+| `qa-lead`, `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
 
 [Antigravity subagents](https://antigravity.google/docs/subagents/) select a tier. Use `inherit` to follow the session model, or `flash` or `pro` to request a tier. The generator also accepts `flash_lite`, validated with `agy` 1.5.32. Session flags such as `--model` and `--effort` apply to the CLI session.

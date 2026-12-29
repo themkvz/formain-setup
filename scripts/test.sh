@@ -103,6 +103,7 @@ for agent in "$TEST_HOME"/.ai/agents/*.md; do
     die "Codex agent specifies obsolete sandbox_mode: $agent_id"
   fi
 done
+grep -q '^tools:.*invoke_subagent' "$TEST_HOME/.gemini/config/agents/qa-lead/agent.md" || die "Gemini qa-lead cannot start subagents"
 pass "agent links, Gemini agents, and Codex agents synced even without initial +x"
 
 echo "==> Bootstrap is safe to run twice"

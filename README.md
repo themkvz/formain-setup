@@ -10,7 +10,7 @@ Write your agent instructions, skills, and subagents once in this repository, an
 
 * **One global instruction file.** `GLOBAL.md` is compiled into `~/.config/formain-setup/` and linked as `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md`.
 * **Shared skills.** Skills under `skills/`, covering docs lookup, test authoring, BFF authentication, design patterns, browser checks, release checks, issue tracking, codebase refactoring, and more. See [docs/skills.md](docs/skills.md).
-* **Shared subagents.** Builder, debugger, project manager, QA assistant, security reviewer, and verifier. See [docs/agents.md](docs/agents.md).
+* **Shared subagents.** Builder, debugger, project manager, QA assistant, QA lead, security reviewer, and verifier. See [docs/agents.md](docs/agents.md).
 * **Codex agent generation.** Markdown agents are converted to the TOML format Codex needs.
 * **Safe bootstrap.** A dry-run mode, plus backups of files it replaces.
 * **Health check.** `doctor.sh` checks the compiled setup, links, skills, agents, script syntax, JSON/TOML configs, and installed CLIs.
@@ -27,7 +27,7 @@ The main agent selects work by risk and available evidence. A small fix can stay
 | Design | — *(main agent)* | `x-preferred-stack`, `x-design-patterns`, `x-bff-api-architecture-flow`, `x-design-system-board` | Pick stack defaults, structure code and auth flows, outline UI design tokens. |
 | Build & fix | `builder`, `debugger` | `x-bff-api-client`, `x-find-docs`, `x-write-tests`, `x-dockerfile`, `x-untangle-codebase` | Implement specs, find root causes, check current docs, write behavior-first tests, optimize Dockerfiles, untangle codebase structure. |
 | Browser | `browser-autopilot` | `x-playwright-cli` | Fill forms, operate sites and read dashboards in reusable headed sessions. |
-| Verify & QA | `verifier`, `qa-assistant` | `x-write-tests`, `x-playwright-cli`, `x-issue-comment`, `x-unslop` | Run features, add edge-case tests, verify UI flows in a real browser, post QA comments. |
+| Verify & QA | `verifier`, `qa-assistant`, `qa-lead` | `x-write-tests`, `x-playwright-cli`, `x-issue-comment`, `x-unslop` | Run features, add edge-case tests, verify UI flows in a real browser, run first-time-user rounds before launch, post QA comments. |
 | Review & ship | Main or independent reviewer, `security-reviewer` | `x-review`, `x-ship-check` | Review the diff, assess security risk or check release readiness. |
 | Pause & resume | Main | `x-handoff` | Save task context locally and check it against the worktree before continuing. |
 
