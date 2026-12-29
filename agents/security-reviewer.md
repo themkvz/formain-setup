@@ -4,7 +4,7 @@ description: Reviews security-sensitive changes for concrete exploitable vulnera
 tools: Read, Glob, Grep, Bash, Skill
 model: opus
 effort: medium
-codex-model: gpt-6.2-sol
+codex-model: gpt-6.3-astra
 codex-effort: high
 gemini-model: inherit
 ---

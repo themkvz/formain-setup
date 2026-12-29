@@ -27,7 +27,7 @@ Reviews changed attack surface for concrete security vulnerabilities and trust-b
 
 ## Builder
 
-Implements a decided change (approved spec, known-cause fix, mechanical multi-file edit) on Haiku at high effort, then stops. Claude tools are limited to Read, Glob, Grep, Edit, Write, Bash, and Skill.
+Implements a decided change (approved spec, known-cause fix, mechanical multi-file edit) on Sonnet at medium effort, then stops. Claude tools are limited to Read, Glob, Grep, Edit, Write, Bash, and Skill.
 
 ## Verifier
 
@@ -88,8 +88,10 @@ Current picks:
 | Agents | Claude | Codex | Antigravity |
 | --- | --- | --- | --- |
 | `browser-autopilot` | `haiku` / low | `gpt-6.1-terra` / low | `flash_lite` |
-| `builder`, `project-manager`, `qa-assistant` | `haiku` / high | `gpt-6.1-terra` / high | `flash` |
+| `builder` | `sonnet` / medium | `gpt-6.1-terra` / high | `flash` |
+| `project-manager`, `qa-assistant` | `haiku` / high | `gpt-6.1-terra` / high | `flash` |
 | `debugger` | `opus` / medium | `gpt-6.3-astra` / medium | `inherit` |
-| `qa-lead`, `security-reviewer`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
+| `security-reviewer` | `opus` / medium | `gpt-6.3-astra` / high | `inherit` |
+| `qa-lead`, `verifier` | `opus` / medium | `gpt-6.2-sol` / high | `inherit` |
 
 [Antigravity subagents](https://antigravity.google/docs/subagents/) select a tier. Use `inherit` to follow the session model, or `flash` or `pro` to request a tier. The generator also accepts `flash_lite`, validated with `agy` 1.5.32. Session flags such as `--model` and `--effort` apply to the CLI session.

@@ -2,8 +2,8 @@
 name: builder
 description: Implements a scoped change from an approved spec, a known cause or a mechanical edit list. Returns changes, targeted checks and remaining gaps.
 tools: Read, Glob, Grep, Edit, Write, Bash, Skill
-model: haiku
-effort: high
+model: sonnet
+effort: medium
 codex-model: gpt-6.1-terra
 codex-effort: high
 gemini-model: flash
